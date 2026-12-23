@@ -466,6 +466,21 @@
         document.addEventListener('click', (e) => {
             if (e.target.classList.contains('stats-reset-all')) resetProgress();
         });
+
+        // Card flip on click (Task 2.2)
+        fcCard.addEventListener('click', (e) => {
+            // Don't flip if clicking navigation buttons or other interactive elements
+            if (e.target.closest('button') || e.target.closest('a')) return;
+            toggleCardFlip();
+        });
+        
+        // Keyboard shortcut: Space to flip
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' && !e.target.matches('input, textarea, button')) {
+                e.preventDefault();
+                toggleCardFlip();
+            }
+        });
     }
 
     // === Stats Dashboard ===
@@ -558,21 +573,6 @@
     }
 
     
-        // Card flip on click (Task 2.2)
-        fcCard.addEventListener('click', (e) => {
-            // Don't flip if clicking navigation buttons or other interactive elements
-            if (e.target.closest('button') || e.target.closest('a')) return;
-            toggleCardFlip();
-        });
-        
-        // Keyboard shortcut: Space to flip
-        document.addEventListener('keydown', (e) => {
-            if (e.key === ' ' && !e.target.matches('input, textarea, button')) {
-                e.preventDefault();
-                toggleCardFlip();
-            }
-        });
-
     // === Start ===
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', init);
