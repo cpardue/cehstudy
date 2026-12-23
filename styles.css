@@ -313,8 +313,8 @@ a:focus-visible {
 
 /* Feature 3: Combo Display */
 .combo-display {
-    position: absolute;
-    top: 50%;
+    position: fixed;
+    top: 40%;
     left: 50%;
     transform: translate(-50%, -50%);
     font-size: 1.5rem;
@@ -322,9 +322,9 @@ a:focus-visible {
     color: var(--accent);
     text-shadow: 0 2px 8px rgba(0,0,0,0.3);
     pointer-events: none;
-    z-index: 100;
+    z-index: 9998;
     opacity: 0;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.15s ease;
     white-space: nowrap;
 }
 .combo-display.combo-active {
@@ -343,9 +343,9 @@ a:focus-visible {
     animation: combo-pop-anim 0.4s ease;
 }
 @keyframes combo-pop-anim {
-    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
-    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
-    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+    0% { transform: translate(-50%, -50%) scale(0.3) rotate(-10deg); opacity: 0; }
+    60% { transform: translate(-50%, -50%) scale(1.2) rotate(3deg); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); opacity: 1; }
 }
 
 /* Feature 4: Confetti & Deck Complete Modal */
