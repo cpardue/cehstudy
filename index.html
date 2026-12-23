@@ -127,27 +127,31 @@
             <a href="/" class="logo">>_ CEHStudy</a>
             <span class="logo-tagline">ALL PASS, NO FAIL!</span>
         </div>
-        <button type="button" class="hamburger-btn" id="navToggleBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sideNav">
-            <span></span><span></span><span></span>
-        </button>
+        <button type="button" class="hamburger-btn" id="navToggleBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="siteSlideMenu"><span></span><span></span><span></span></button>
     </div></div></header>
-
-<div class="side-nav-overlay" id="navOverlay"></div>
-<nav class="side-nav" id="sideNav" aria-label="Mobile navigation">
-    <div class="side-nav-header">
-        <span class="side-nav-title">Navigation</span>
-        <button type="button" class="side-nav-close" id="navCloseBtn" aria-label="Close navigation menu">&times;</button>
-    </div>
-    <ul class="side-nav-links">
-        <li><a href="/" class="active">Flashcards</a></li>
-        <li><a href="/ceh-v13/">CEH v13 Modules</a></li>
-        <li><a href="/ceh-practice-questions/">Practice Questions</a></li>
-        <li><a href="/glossary/">Glossary</a></li>
-        <li><a href="/faq/">FAQ</a></li>
-        <li><a href="/about/">About</a></li>
-        <li><a href="/contact/">Contact</a></li>
-    </ul>
-</nav>
+<div class="menu-overlay" id="menuOverlay"></div>
+<aside class="slide-menu" id="siteSlideMenu" aria-label="Site navigation" aria-hidden="true">
+    <div class="menu-header"><h3>CEHStudy</h3><button type="button" class="menu-close" id="siteMenuClose" aria-label="Close navigation menu">&times;</button></div>
+    <nav class="menu-list" aria-label="Main navigation">
+        <a class="menu-item" href="/ceh-v13/"><span class="menu-item-label">Modules</span></a>
+        <a class="menu-item active" href="/"><span class="menu-item-label">Flashcards</span></a>
+        <a class="menu-item" href="/ceh-practice-questions/"><span class="menu-item-label">Practice Questions</span></a>
+        <a class="menu-item" href="/glossary/"><span class="menu-item-label">Glossary</span></a>
+        <a class="menu-item" href="/faq/"><span class="menu-item-label">FAQ</span></a>
+    </nav>
+</aside>
+<script>
+(function () {
+    var btn = document.getElementById('navToggleBtn'), panel = document.getElementById('siteSlideMenu'),
+        overlay = document.getElementById('menuOverlay'), closeBtn = document.getElementById('siteMenuClose');
+    function open() { panel.classList.add('open'); overlay.classList.add('show'); btn.setAttribute('aria-expanded', 'true'); panel.setAttribute('aria-hidden', 'false'); }
+    function close() { panel.classList.remove('open'); overlay.classList.remove('show'); btn.setAttribute('aria-expanded', 'false'); panel.setAttribute('aria-hidden', 'true'); }
+    btn.addEventListener('click', open);
+    closeBtn.addEventListener('click', close);
+    overlay.addEventListener('click', close);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
 
 <div class="container">
     <div class="flashcard-section">
