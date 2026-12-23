@@ -276,12 +276,12 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ### 3.1 Fix Unused CSS Animation Class
 **Impact:** LOW | **Effort:** VERY LOW | **Category:** Code Cleanup
 
-- [ ] Remove or utilize the unused `.card-enter` class in CSS
-- [ ] Document why it exists if keeping it
-- [ ] Or integrate it into the new transition system from 1.2
+- [x] Remove or utilize the unused `.card-enter` class in CSS (2026-12-23) ✅ Removed
+- [x] Document why it exists if keeping it (N/A — removed)
+- [x] Or integrate it into the new transition system from 1.2 (N/A — removed)
 
 **Files to modify:**
-- `styles.css` - Remove line defining `.fc-card.card-enter`
+- `styles.css` - Remove line defining `.fc-card.card-enter` ✅
 
 ---
 
@@ -362,9 +362,9 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ### 5.2 Implement Reduced Motion Support
 **Impact:** MEDIUM | **Effort:** LOW | **Category:** Accessibility
 
-- [ ] Add `@media (prefers-reduced-motion: reduce)` queries
-- [ ] Disable or simplify animations when preference is set
-- [ ] Ensure functionality remains intact without animations
+- [x] Add `@media (prefers-reduced-motion: reduce)` queries (2026-12-23) ✅
+- [x] Disable or simplify animations when preference is set (2026-12-23) ✅
+- [x] Ensure functionality remains intact without animations (2026-12-23) ✅
 
 **CSS pattern:**
 ```css
@@ -382,10 +382,13 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ### 5.3 Add Focus Visible Styles
 **Impact:** MEDIUM | **Effort:** LOW | **Category:** Accessibility
 
-- [ ] Ensure all interactive elements have visible focus indicators
-- [ ] Use `:focus-visible` pseudo-class for keyboard-only focus
-- [ ] Make focus rings prominent enough (minimum 2px outline)
+- [x] Ensure all interactive elements have visible focus indicators (2026-12-23) ✅
+- [x] Use `:focus-visible` pseudo-class for keyboard-only focus (2026-12-23) ✅
+- [x] Make focus rings prominent enough (minimum 2px outline) (2026-12-23) ✅ 2px accent green
 - [ ] Test with keyboard-only navigation
+
+**Files to modify:**
+- `styles.css` - Added :focus-visible rules for all interactive elements ✅
 
 ---
 
@@ -533,8 +536,8 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ## ✅ Completion Tracking
 
 **Total Items:** ~45 individual tasks  
-**Completed:** 8 / 45 (tasks 1.1 partial, 1.3 partial, 2.1 partial, 5.1 done)  
-**Last Session Date:** 2026-12-23 (features shipped: button hover states)
+**Completed:** 14 / 45 (tasks 1.1 partial, 1.3 partial, 2.1 partial, 3.1 done, 5.1 done, 5.2 done, 5.3 partial)  
+**Last Session Date:** 2026-12-23 (features shipped: accessibility + code cleanup)
 
 **Session Log:**
 - 2026-12-23: Initial analysis and TODO creation by Cline AI assistant
@@ -558,6 +561,16 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
     - Stats toggle: scale(1.03) + shadow on hover  
     - Select modules button: scale(1.03) + shadow on hover
     - All transitions smoothed to .2s ease for consistent feel
+- 2026-12-23: **FEATURES SHIPPED.** Surgical CSS edits via find-and-replace script.
+  Commit `93650cf` (blob `7a77e11`, 22,185 bytes). Changes:
+  - Task 3.1: Removed unused .fc-card.card-enter CSS class (dead code cleanup)
+  - Task 5.2: Added @media (prefers-reduced-motion: reduce) support
+    - Disables all animations/transitions for users who prefer reduced motion
+    - Covers card, buttons, logo tagline blink animation
+  - Task 5.3: Added :focus-visible styles for keyboard navigation
+    - 2px accent-green outline with offset on all interactive elements
+    - Covers chevron btns, stats toggle, select modules, hamburger,
+      menu close, stats close, reset buttons, fc-card, and links
 
 ---
 
