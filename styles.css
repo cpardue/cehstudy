@@ -466,3 +466,17 @@ a:focus-visible {
         padding: 24px 20px;
     }
 }
+
+/* Background Color Milestones (100 / 200 / 300 cards) */
+body {
+    transition: background-color 1.5s ease;
+}
+body.bg-milestone-100 {
+    background-color: #1a1a2e !important; /* deep indigo shift */
+}
+body.bg-milestone-200 {
+    background-color: #1e2a1a !important; /* dark forest green tint */
+}
+body.bg-milestone-300 {
+    background-color: #2a1a1a !important; /* warm dark crimson tint */
+}
