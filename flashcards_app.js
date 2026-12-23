@@ -356,18 +356,48 @@
         const reviewedLabelEl = document.getElementById('reviewedLabel');
         const flameContainer = document.getElementById('flameContainer');
         
-        // Feature 1: Escalating flame intensity based on session count
+        // Feature 1: Cycling flame intensity based on session count
         let flameEmoji = '';
         let flameClass = '';
-        if (sessionReviewedCount >= 20) {
-            flameEmoji = '\u{1F525}\u{1F525}\u{1F525}'; // blazing
-            flameClass = 'fire-blazing';
-        } else if (sessionReviewedCount >= 10) {
-            flameEmoji = '\u{1F525}\u{1F525}'; // medium
-            flameClass = 'fire-medium';
-        } else if (sessionReviewedCount >= 5) {
-            flameEmoji = '\u{1F525}'; // small
-            flameClass = 'fire-small';
+        
+        if (sessionReviewedCount >= 5) {
+            const FLAME = '\u{1F525}';
+            
+            // Determine emoji count based on exact spec thresholds (capped at 5)
+            let flameCount;
+            if (sessionReviewedCount < 10) {
+                flameCount = 1;       // 5-9: single flame
+            } else if (sessionReviewedCount < 20) {
+                flameCount = 2;       // 10-19: two flames
+            } else if (sessionReviewedCount < 40) {
+                flameCount = 3;       // 20-39: three flames
+            } else if (sessionReviewedCount < 50) {
+                flameCount = 4;       // 40-49: four flames
+            } else {
+                flameCount = 5;       // 50+: always five flames, no further growth
+            }
+            
+            flameEmoji = FLAME.repeat(flameCount);
+            
+            // Visual tier: cycles small→medium→blazing every 5 cards starting at 20
+            if (sessionReviewedCount < 20) {
+                // Pre-cycle phase: fixed tiers matching emoji count
+                if (sessionReviewedCount >= 10) {
+                    flameClass = 'fire-medium';
+                } else {
+                    flameClass = 'fire-small';
+                }
+            } else {
+                // Cycling phase (20+): loop through three visual tiers
+                const cyclePos = Math.floor((sessionReviewedCount - 20) / 5) % 3;
+                if (cyclePos === 0) {
+                    flameClass = 'fire-small';   // 0.9rem, opaque
+                } else if (cyclePos === 1) {
+                    flameClass = 'fire-medium';  // 1.2rem, glow
+                } else {
+                    flameClass = 'fire-blazing'; // 1.5rem, flicker
+                }
+            }
         }
 
         if (flameContainer) {
