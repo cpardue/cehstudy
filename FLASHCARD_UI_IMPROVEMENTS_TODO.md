@@ -181,14 +181,14 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ### 2.1 Enhance Button Hover and Active States
 **Impact:** MEDIUM | **Effort:** LOW | **Category:** Interaction Design
 
-- [ ] Add subtle scale transform on hover (`transform: scale(1.05)`)
+- [x] Add subtle scale transform on hover (`transform: scale(1.05)`) (2026-12-23) ✅
 - [ ] Implement ripple effect on click (Material Design inspired)
-- [ ] Add smooth transition timing (`transition: all 0.2s ease`)
-- [ ] Ensure disabled state is clearly distinguishable but not invisible
+- [x] Add smooth transition timing (`transition: all 0.2s ease`) (2026-12-23) ✅
+- [x] Ensure disabled state is clearly distinguishable but not invisible (already adequate) ✅
 - [ ] Test keyboard focus states match hover states
 
 **Files to modify:**
-- `styles.css` - Update `.chevron-btn`, `.stats-toggle`, and other interactive elements
+- `styles.css` - Update `.chevron-btn`, `.stats-toggle`, and other interactive elements ✅
 
 **Testing checklist:**
 - [ ] Hover over all buttons, verify smooth scaling
@@ -533,8 +533,8 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ## ✅ Completion Tracking
 
 **Total Items:** ~45 individual tasks  
-**Completed:** 5 / 45 (tasks 1.1 partial, 1.3 partial, 5.1 done)  
-**Last Session Date:** 2026-12-23 (features shipped: card height + contrast)
+**Completed:** 8 / 45 (tasks 1.1 partial, 1.3 partial, 2.1 partial, 5.1 done)  
+**Last Session Date:** 2026-12-23 (features shipped: button hover states)
 
 **Session Log:**
 - 2026-12-23: Initial analysis and TODO creation by Cline AI assistant
@@ -551,6 +551,13 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
   - Task 1.1: Fixed card height 360px desktop / 300px mobile, title 3-line clamp,
     info area max-height 200px with scrollbar styling
   - Task 5.1: Confirmed ARIA labels already present in HTML (no change needed)
+- 2026-12-23: **FEATURES SHIPPED.** Surgical CSS edits via find-and-replace script.
+  Commit `1824580` (blob `c72d625`, 20,614 bytes). Changes:
+  - Task 2.1: Enhanced button hover states with scale transforms and glow shadows
+    - Chevron buttons: scale(1.05) + green shadow on hover
+    - Stats toggle: scale(1.03) + shadow on hover  
+    - Select modules button: scale(1.03) + shadow on hover
+    - All transitions smoothed to .2s ease for consistent feel
 
 ---
 
