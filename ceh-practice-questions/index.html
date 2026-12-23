@@ -51,7 +51,7 @@
         "@type": "FAQPage",
         "mainEntity": [
             {"@type": "Question", "name": "How many practice questions are available?", "acceptedAnswer": {"@type": "Answer", "text": "There are 200 free CEH v13 practice questions across all 20 modules — 10 questions per module. Every question is original, and each carries an explanation of the correct answer and why the distractors are wrong."}},
-            {"@type": "Question", "name": "Are these CEH practice questions accurate?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every question is original study material written by the site's author, Chris Pardue (CEH), to match the style and difficulty of the actual 312-50 exam. They are not EC-Council exam questions."}}
+            {"@type": "Question", "name": "Are these CEH practice questions accurate?", "acceptedAnswer": {"@type": "Answer", "text": "Kind of. Every question is open source study material compiled by the site's author, Chris Pardue (CEH). But be aware that the Ec Council exam style is long, confusing questions meant to bewilder you unless you actually know the material front and back. These are not EC-Council exam questions. Know the material backward and forward."}}
         ]
     }
     </script>
@@ -63,54 +63,39 @@
             <a href="/" class="logo">>_ CEHStudy</a>
             <span class="logo-tagline">ALL PASS, NO FAIL!</span>
         </div>
-        <button type="button" class="hamburger-btn" id="navToggleBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="siteSlideMenu"><span></span><span></span><span></span></button>
+        <button type="button" class="hamburger-btn" id="navToggleBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="sideNav">
+            <span></span><span></span><span></span>
+        </button>
     </div></div></header>
-<div class="menu-overlay" id="menuOverlay"></div>
-<aside class="slide-menu" id="siteSlideMenu" aria-label="Site navigation" aria-hidden="true">
-    <div class="menu-header"><h3>CEHStudy</h3><button type="button" class="menu-close" id="siteMenuClose" aria-label="Close navigation menu">&times;</button></div>
-    <nav class="menu-list" aria-label="Main navigation">
-        <a class="menu-item" href="/ceh-v13/"><span class="menu-item-label">Modules</span></a>
-        <a class="menu-item" href="/"><span class="menu-item-label">Flashcards</span></a>
-        <a class="menu-item" href="/ceh-practice-questions/"><span class="menu-item-label">Practice Questions</span></a>
-        <a class="menu-item" href="/glossary/"><span class="menu-item-label">Glossary</span></a>
-        <a class="menu-item" href="/faq/"><span class="menu-item-label">FAQ</span></a>
-    </nav>
-</aside>
-<script>
-(function () {
-    var btn = document.getElementById('navToggleBtn'), panel = document.getElementById('siteSlideMenu'),
-        overlay = document.getElementById('menuOverlay'), closeBtn = document.getElementById('siteMenuClose');
-    if (!btn || !panel || !overlay || !closeBtn) return;
-    function setMenu(open) {
-        panel.classList.toggle('open', open);
-        overlay.classList.toggle('open', open);
-        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    }
-    btn.addEventListener('click', function () { setMenu(true); });
-    closeBtn.addEventListener('click', function () { setMenu(false); });
-    overlay.addEventListener('click', function () { setMenu(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
-    panel.querySelectorAll('.menu-item').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-})();
-</script>
+
+<div class="side-nav-overlay" id="navOverlay"></div>
+<nav class="side-nav" id="sideNav" aria-label="Mobile navigation">
+    <div class="side-nav-header">
+        <span class="side-nav-title">Navigation</span>
+        <button type="button" class="side-nav-close" id="navCloseBtn" aria-label="Close navigation menu">&times;</button>
+    </div>
+    <ul class="side-nav-links">
+        <li><a href="/">Flashcards</a></li>
+        <li><a href="/ceh-v13/">CEH v13 Modules</a></li>
+        <li><a href="/ceh-practice-questions/" class="active">Practice Questions</a></li>
+        <li><a href="/glossary/">Glossary</a></li>
+        <li><a href="/faq/">FAQ</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+    </ul>
+</nav>
 
 <div class="container">
-
-    <p class="breadcrumb"><a href="/">Home</a> &rsaquo; CEH Practice Questions</p>
-
-    <h1 class="page-title">CEH v13 Practice Questions: 200+ Free with Explanations</h1>
-
-    <p style="color:var(--accent);font-size:.9rem;margin-bottom:16px;">Last updated December 2026 · 200 questions across all 20 modules</p>
-    <p style="color:var(--text2);font-size:.8rem;margin-top:-12px;margin-bottom:20px;"><a href="/about/" style="color:var(--text2);">Reviewed by Chris Pardue, CEH</a> · Certified security practitioner · Last reviewed December 23, 2026</p>
-
-    <p class="content-text">This question bank holds <strong>200 original multiple-choice practice questions</strong> for the CEH v13 (312-50) exam — 10 for each of the 20 modules, from footprinting and reconnaissance through cryptography. Every answer carries an explanation: why the correct choice is right and why each distractor is wrong, so a missed question becomes a two-minute review instead of a repeat guess. The questions are written to mirror the style and difficulty of the real exam, but they are original study material — nothing here is an EC-Council question.</p>
-    <p class="content-text">The best use of the bank is as a diagnostic: take a module quiz cold, read every explanation, then re-test that module a few days later. Hit 80% or better on all 20 modules and you are in good shape; anything lower tells your flashcard reps exactly where to go next.</p>
+    <div class="page-header">
+        <h1 class="page-title">CEH v13 Practice Questions — 200 Free with Explanations</h1>
+        <p style="color:var(--accent);font-size:.9rem;margin-bottom:16px;">Last updated December 2026 • 200 questions across all 20 modules</p>
+        <p style="color:var(--text2);font-size:.8rem;margin-top:-12px;margin-bottom:20px;"><a href="/about/" style="color:var(--text2);">Reviewed by Chris Pardue, CEH</a> • Certified security practitioner • Last reviewed December 23, 2026</p>
+        <p class="content-text">Test your knowledge with 200 practice questions covering all 20 CEH v13 exam domains. Each question includes a detailed explanation so you understand not just the right answer but why the other options are wrong.</p>
+    </div>
 
     <h2 class="section-heading">Practice Questions by Module</h2>
-
-    <table class="schedule-table">
-        <thead><tr><th>#</th><th>Module</th><th>Questions</th></tr></thead>
+    <table class="schedule-table" style="margin-bottom:32px;">
+        <thead><tr><th>Module</th><th>Topic</th><th>Questions</th></tr></thead>
         <tbody>
             <tr><td>1</td><td><a href="/ceh-practice-questions/introduction-to-ethical-hacking/">Introduction to Ethical Hacking</a></td><td>10</td></tr>
             <tr><td>2</td><td><a href="/ceh-practice-questions/footprinting-reconnaissance/">Footprinting & Reconnaissance</a></td><td>10</td></tr>
@@ -119,7 +104,7 @@
             <tr><td>5</td><td><a href="/ceh-practice-questions/vulnerability-analysis/">Vulnerability Analysis</a></td><td>10</td></tr>
             <tr><td>6</td><td><a href="/ceh-practice-questions/system-hacking/">System Hacking</a></td><td>10</td></tr>
             <tr><td>7</td><td><a href="/ceh-practice-questions/malware-threats/">Malware Threats</a></td><td>10</td></tr>
-            <tr><td>8</td><td><a href="/ceh-practice-questions/sniffing-traffic-analysis/">Sniffing & Traffic Analysis</a></td><td>10</td></tr>
+            <tr><td>8</td><td><a href="/ceh-practice-questions/sniffing-traffic-analysis/">Sniffing</a></td><td>10</td></tr>
             <tr><td>9</td><td><a href="/ceh-practice-questions/social-engineering/">Social Engineering</a></td><td>10</td></tr>
             <tr><td>10</td><td><a href="/ceh-practice-questions/denial-of-service/">Denial of Service</a></td><td>10</td></tr>
             <tr><td>11</td><td><a href="/ceh-practice-questions/session-hijacking/">Session Hijacking</a></td><td>10</td></tr>
@@ -153,7 +138,7 @@
 
     <div class="faq-item">
         <h3 class="section-heading" style="margin-top:0;">Are these CEH practice questions accurate?</h3>
-        <p class="content-text">Yes. Every question is original study material written by the site's author, Chris Pardue (CEH), to match the style and difficulty of the actual 312-50 exam. They are not EC-Council exam questions.</p>
+        <p class="content-text">Kind of. Every question is open source study material compiled by the site's author, Chris Pardue (CEH). But be aware that the Ec Council exam style is long, confusing questions meant to bewilder you unless you actually know the material front and back. These are not EC-Council exam questions. Know the material backward and forward.</p>
     </div>
 
 </div>
