@@ -1,461 +1,114 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/png" href="/tiny_green_favicon_skull.png">
-    <title>CEH v13 Practice Questions & Flashcards | CEHStudy</title>
-    <meta name="description" content="Free CEH v13 (312-50) exam preparation: 306 flashcards and 200 practice questions with explanations, covering all 20 exam domains. No signup required.">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://cehstudy.com/">
+// CEHStudy Flashcard App - Core Application
+// Simplified: All 20 modules always active, no module selection UI
 
-    <link rel="alternate" hreflang="en-us" href="https://cehstudy.com/">
-    <link rel="alternate" hreflang="x-default" href="https://cehstudy.com/">
-    <!-- WebMCP Chrome origin trial (token for https://cehstudy.com, expiry 2027-03-30) -->
-    <meta http-equiv="Origin-Trial" content="AkCN9W9Zdv6hU8H0MLF/Pn9+rrN9iFHvNVjKoCcnK1AmhlKs/RixfMQbZt89DpAdc+9tgpTR55gL8Kz6mARWZwwAAABMeyJvcmlnaW4iOiJodHRwczovL2NlaHN0dWR5LmNvbTo0NDMiLCJmZWF0dXJlIjoiV2ViTUNQIiwiZXhwaXJ5IjoxODA2MzY0ODAwfQ==">
+(function() {
+    'use strict';
 
-    <!-- JSON-LD Structured Data -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Chris Pardue",
-        "jobTitle": "Cybersecurity Professional, CEH",
-        "description": "Cybersecurity practitioner with hands-on experience in penetration testing, network security, and information assurance. Creator of CEHStudy.",
-        "url": "https://cehstudy.com/about/"
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "CEHStudy — Free CEH v13 Flashcards & Practice Questions",
-        "url": "https://cehstudy.com/",
-        "description": "Free CEH v13 study flashcards, practice questions, and exam preparation resources. No signup required.",
-        "dateModified": "2026-09-23",
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://cehstudy.com/?q={search_term_string}",
-            "query-input": "required name=search_term_string"
+    // === State ===
+    let allCards = [];
+    let currentIndex = 0;
+    let reviewedSet = new Set();
+    let shuffleDeck = true;
+    let sessionReviewedCount = 0; // resets on page load
+
+    // Spaced repetition state: { "moduleId-qHash": { lastReview: timestamp, ease: number, interval: number, repetitions: number } }
+    let srData = {};
+
+    // === DOM Elements ===
+    const progressBar = document.getElementById('progressBar');
+    const fcCard = document.getElementById('fcCard');
+    const placeholderCard = document.getElementById('placeholderCard');
+    const fcModuleLabel = document.getElementById('fcModuleLabel');
+    const fcTitle = document.getElementById('fcTitle');
+    const fcInfo = document.getElementById('fcInfo');
+    const fcHint = document.getElementById('fcHint');
+    const fcCounter = document.getElementById('fcCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const reviewedLabel = document.getElementById('reviewedLabel');
+    const globalReviewed = document.getElementById('globalReviewed');
+
+    // === localStorage Keys ===
+    const STORAGE_KEY_REVIEWED = 'cehstudy_reviewed_v2';
+    const STORAGE_KEY_INDEX = 'cehstudy_index';
+    const STORAGE_KEY_SR = 'cehstudy_sr_v2';
+    const STORAGE_KEY_STATS = 'cehstudy_stats';
+
+    // === Initialize ===
+    function init() {
+        try {
+            loadFromStorage();
+            sessionReviewedCount = 0; // reset session counter on page load
+            buildDeck();
+            setupEventListeners();
+            renderCard();
+            updateReviewCount();
+        } catch(e) {
+            console.error('Init error:', e);
         }
     }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        "name": "Free CEH v13 Exam Prep — Practice Questions & Flashcards",
-        "description": "Free CEH v13 (312-50) exam preparation: 306 flashcards and 200 practice questions with explanations, covering all 20 exam domains. No signup required.",
-        "url": "https://cehstudy.com/",
-        "about": {
-            "@type": "EducationalOccupationalCredential",
-            "name": "Certified Ethical Hacker (CEH) v13"
-        }
-    }
-    </script>
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "CEHStudy",
-        "url": "https://cehstudy.com",
-        "description": "Free CEH v13 exam preparation resources including interactive flashcards, practice questions covering all 20 CEH domains. Created by cybersecurity professionals to make exam prep accessible to everyone.",
-        "sameAs": [],
-        "contactPoint": {
-            "@type": "ContactPoint",
-            "contactType": "customer support",
-            "url": "https://cehstudy.com/contact/"
-        }
-    }
-    </script>
-    
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            {
-                "@type": "Question",
-                "name": "Is CEHStudy free?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes — completely free, with no signup or registration required."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What is CEH / CEH v13?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Certified Ethical Hacker v13 is EC-Council's current certification covering 20 domains of ethical hacking and offensive security."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Are these official EC-Council materials?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "No. CEHStudy is an independent study resource not affiliated with, endorsed by, or sponsored by EC-Council."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Are these real CEH exam questions?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "No. These are original flashcards and practice questions covering the same topics and concepts as the official EC-Council CEH exam."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "How should I study for CEH?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Drill all 20 modules with the flashcards and practice questions, target the weak areas the progress tracker shows, and add hands-on labs in Kali Linux."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "How many questions in the CEH exam?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "The CEH v13 exam has 125 multiple choice questions to be completed in 4 hours with a passing score of 60%."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "How hard is the CEH exam?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "It depends on your background — experienced candidates find it manageable; beginners should plan 4–8 weeks across all 20 modules."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What is on the CEH exam?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "All 20 CEH v13 domains: footprinting, scanning, vulnerability analysis, system hacking, malware, social engineering, web attacks, cryptography, and cloud security."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What are the CEH exam domains?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "The CEH v13 exam blueprint covers Footprinting & Reconnaissance (15%), Scanning Vulnerabilities (20%), Exploiting System Services (15%), Evading IDS/Firewalls (5%), Hacking Mobile Platforms (5%), IoT/OT (5%), Cloud Computing (5%), Social Engineering (10%), and more."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "What is the latest CEH version?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "CEH v13 is current — updated for modern attack vectors: lateral movement, cloud security, and IoT/OT."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Is CEH worth it?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes — CEH opens doors to penetration testing, ethical hacking, and cybersecurity roles with strong salary potential."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "CEH vs Security+ which is better?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "CEH focuses on offensive security; Security+ covers broader fundamentals. Both are valuable."
-                }
-            },
-            {
-                "@type": "Question",
-                "name": "Can I use these flashcards on mobile?",
-                "acceptedAnswer": {
-                    "@type": "Answer",
-                    "text": "Yes — the site is fully responsive on desktop, tablet, and mobile. Swipe to navigate on touch devices."
-                }
+
+    // === Storage ===
+    function loadFromStorage() {
+        try {
+            const rev = localStorage.getItem(STORAGE_KEY_REVIEWED);
+            if (rev) reviewedSet = new Set(JSON.parse(rev));
+            const idx = localStorage.getItem(STORAGE_KEY_INDEX);
+            if (idx !== null) currentIndex = parseInt(idx, 10);
+
+            // Load spaced repetition data
+            const sr = localStorage.getItem(STORAGE_KEY_SR);
+            if (sr) {
+                try {
+                    srData = JSON.parse(sr);
+                } catch(e) { srData = {}; }
             }
-        ]
+
+            // Initialize stats if missing
+            const stats = getStats();
+            if (!stats.firstVisit) {
+                stats.firstVisit = Date.now();
+                saveStats();
+            }
+        } catch(e) {
+            console.warn('Failed to load from localStorage:', e);
+        }
     }
-    </script>
 
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "Course",
-        "name": "Certified Ethical Hacker v13 (CEH) Free Study Program",
-        "description": "A comprehensive free study program for the EC-Council CEH v13 certification exam, covering all 20 domains including footprinting, scanning, vulnerability analysis, system hacking, malware, social engineering, web attacks, cloud security, and cryptography.",
-        "url": "https://cehstudy.com/",
-        "provider": {
-            "@type": "Organization",
-            "name": "CEHStudy",
-            "url": "https://cehstudy.com/"
-        },
-        "educationalLevel": "Professional",
-        "inLanguage": "en",
-        "teaches": ["Ethical Hacking", "Penetration Testing", "Network Security", "Vulnerability Assessment", "Social Engineering", "Cryptography", "Cloud Security"]
+    function saveReviewed() {
+        try {
+            localStorage.setItem(STORAGE_KEY_REVIEWED, JSON.stringify([...reviewedSet]));
+        } catch(e) { /* ignore */ }
     }
-    </script>
 
-    <!-- OpenGraph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://cehstudy.com/">
-    <meta property="og:title" content="CEH v13 Practice Questions & Flashcards | CEHStudy">
-    <meta property="og:description" content="Free CEH v13 (312-50) exam preparation: 306 flashcards and 200 practice questions with explanations, covering all 20 exam domains. No signup required.">
-    <meta property="og:site_name" content="CEHStudy">
-    <meta property="og:locale" content="en_US">
-    <meta property="og:image" content="https://cehstudy.com/og-image.png">
-
-    <!-- Twitter -->
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="CEH v13 Practice Questions & Flashcards | CEHStudy">
-    <meta name="twitter:description" content="306 CEH v13 flashcards and 200 practice questions across all 20 exam domains. Free, no signup required.">
-    <meta name="twitter:image" content="https://cehstudy.com/og-image.png">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/styles.css">
-
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "BreadcrumbList",
-        "itemListElement": [{"@type":"ListItem","position":1,"name":"Home","item":"https://cehstudy.com/"}]
+    function saveIndex() {
+        try {
+            localStorage.setItem(STORAGE_KEY_INDEX, currentIndex.toString());
+        } catch(e) { /* ignore */ }
     }
-    </script>
-</head>
-<body>
-    <div class="progress-bar" id="progressBar"></div>
 
-    <!-- Header -->
-    <header><div class="container"><div class="header-row unified-header">
-        <div class="logo-block">
-            <a href="/" class="logo">>_ CEHStudy</a>
-            <span class="logo-tagline">ALL PASS, NO FAIL!</span>
-        </div>
-        <button type="button" class="hamburger-btn" id="navToggleBtn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="siteSlideMenu"><span></span><span></span><span></span></button>
-    </div></div></header>
-<div class="menu-overlay" id="menuOverlay"></div>
-<aside class="slide-menu" id="siteSlideMenu" aria-label="Site navigation" aria-hidden="true">
-    <div class="menu-header"><h3>CEHStudy</h3><button type="button" class="menu-close" id="siteMenuClose" aria-label="Close navigation menu">&times;</button></div>
-    <nav class="menu-list" aria-label="Main navigation">
-        <a class="menu-item" href="/ceh-v13/"><span class="menu-item-label">Modules</span></a>
-        <a class="menu-item" href="/"><span class="menu-item-label">Flashcards</span></a>
-        <a class="menu-item" href="/ceh-practice-questions/"><span class="menu-item-label">Practice Questions</span></a>
-        <a class="menu-item" href="/glossary/"><span class="menu-item-label">Glossary</span></a>
-        <a class="menu-item" href="/faq/"><span class="menu-item-label">FAQ</span></a>
-    </nav>
-</aside>
-<script>
-(function () {
-    var btn = document.getElementById('navToggleBtn'), panel = document.getElementById('siteSlideMenu'),
-        overlay = document.getElementById('menuOverlay'), closeBtn = document.getElementById('siteMenuClose');
-    if (!btn || !panel || !overlay || !closeBtn) return;
-    function setMenu(open) {
-        panel.classList.toggle('open', open);
-        overlay.classList.toggle('open', open);
-        panel.setAttribute('aria-hidden', open ? 'false' : 'true');
-        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    function saveSRData() {
+        try {
+            localStorage.setItem(STORAGE_KEY_SR, JSON.stringify(srData));
+        } catch(e) { /* ignore */ }
     }
-    btn.addEventListener('click', function () { setMenu(true); });
-    closeBtn.addEventListener('click', function () { setMenu(false); });
-    overlay.addEventListener('click', function () { setMenu(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
-    panel.querySelectorAll('.menu-item').forEach(function (a) { a.addEventListener('click', function () { setMenu(false); }); });
-})();
-</script>
 
-    <!-- Flashcard App -->
-    <div class="flashcard-area">
-        <div class="reviewed-badge"><span class="reviewed-label" id="reviewedLabel">Reviewed</span>: <span class="reviewed-count" id="globalReviewed">0</span><span id="flameContainer"></span></div>
-        <button class="stats-toggle-btn" id="statsToggle" aria-label="Study Dashboard">📊 Stats</button>
-        <div class="chevron-nav">
-            <button class="chevron-btn" id="prevBtn" aria-label="Previous card">❮</button>
-            <div class="fc-card" id="fcCard">
-                <div class="placeholder-card" id="placeholderCard">
-                    <span class="icon">🎓</span>
-                    <h2>Welcome to CEH Study Flashcards</h2>
-                    <p>All 20 modules included — flashcards will appear here, randomized with no repeats.</p>
-                    <p style="margin-top:16px;color:var(--accent)">Use ❮ ❯ arrow buttons or swipe to navigate.</p>
-                </div>
-                <div class="fc-module-label hidden" id="fcModuleLabel"></div>
-                <div class="fc-title hidden" id="fcTitle"></div>
-                <div class="fc-info hidden" id="fcInfo"></div>
-            </div>
-            <button class="chevron-btn" id="nextBtn" aria-label="Next card">❯</button>
-        </div>
-        <div class="fc-hint" id="fcHint">Arrow keys or swipe to navigate</div>
-        <div class="fc-counter hidden" id="fcCounter"></div>
-    </div>
+    // === Stats ===
+    function getStats() {
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY_STATS);
+            if (raw) return JSON.parse(raw);
+        } catch(e) {}
+        return { firstVisit: null, totalReviews: 0, sessions: [], lastSession: null };
+    }
 
-    <!-- SEO Content Section -->
-    <section class="seo-content" aria-label="About CEHStudy">
-        <p style="color:var(--accent);font-size:.9rem;margin-bottom:16px;">Last updated August 2026 · 306 flashcards, 200 practice questions & exam prep for all 20 CEH v13 domains</p>
-        <p style="color:var(--text2);font-size:.8rem;margin-top:-12px;margin-bottom:20px;"><a href="/about/#author" style="color:var(--text2);">Reviewed by Chris Pardue, CEH</a> · Certified security practitioner · Last reviewed August 12, 2026</p>
-        <h1>Free CEH v13 Flashcards & Practice Questions — All 20 Exam Modules</h1>
-        <p>CEHStudy is a free, independent study resource for the EC-Council Certified Ethical Hacker v13 (312-50) exam. Drill all 20 modules in the flashcard app above, then test yourself on 200 practice questions — every card and question has an explanation. No signup required.</p>
+    function saveStats() {
+        try {
+            localStorage.setItem(STORAGE_KEY_STATS, JSON.stringify(getStats()));
+        } catch(e) { /* ignore */ }
+    }
 
-        <h2>How the Flashcard App Works</h2>
-        <p>The app serves all 306 flashcards in random order and tracks your reviewed count locally in your browser — nothing to sign up for. Navigate with ❮ ❯ or swipe; open 📊 Stats for per-module progress bars and your review streak. Revisit the modules where you score lowest.</p>
-
-        <h2>A Study Sequence That Works</h2>
-        <p>Run all 20 modules once to find your weak areas, loop back on them, then switch to each module's practice questions for exam-style recall. The site works on desktop, tablet, and mobile — short commute sessions count. Pair flashcard review with hands-on lab time in Kali Linux, Metasploit, Nmap, Wireshark, and Burp Suite.</p>
-
-        <h2>Free CEH Practice Questions</h2>
-        <p>The <a href="/ceh-practice-questions/">practice pages</a> hold 200 multiple-choice questions — 10 per module, from footprinting through SQL injection, wireless, mobile, IoT/OT, cloud, and cryptography. Every answer explains why it's correct and why the distractors are wrong, so a miss becomes a quick review instead of a repeat guess.</p>
-
-        <h2>What You Get — All 20 CEH v13 Modules</h2>
-        <p>Each domain gets a study page (notes, key terms, FAQ) plus its share of the 306-card deck. Cards per module:</p>
-        <div class="module-grid">
-            <a href="/ceh-v13/module-01/" class="module-link">Module 1: Introduction to Ethical Hacking · 27 flashcards</a>
-            <a href="/ceh-v13/module-02/" class="module-link">Module 2: Footprinting & Reconnaissance · 26 flashcards</a>
-            <a href="/ceh-v13/module-03/" class="module-link">Module 3: Scanning Networks · 10 flashcards</a>
-            <a href="/ceh-v13/module-04/" class="module-link">Module 4: Enumeration · 6 flashcards</a>
-            <a href="/ceh-v13/module-05/" class="module-link">Module 5: Vulnerability Analysis · 5 flashcards</a>
-            <a href="/ceh-v13/module-06/" class="module-link">Module 6: System Hacking · 32 flashcards</a>
-            <a href="/ceh-v13/module-07/" class="module-link">Module 7: Malware Threats · 28 flashcards</a>
-            <a href="/ceh-v13/module-08/" class="module-link">Module 8: Sniffing & Traffic Analysis · 10 flashcards</a>
-            <a href="/ceh-v13/module-09/" class="module-link">Module 9: Social Engineering · 16 flashcards</a>
-            <a href="/ceh-v13/module-10/" class="module-link">Module 10: Denial-of-Service Attacks · 17 flashcards</a>
-            <a href="/ceh-v13/module-11/" class="module-link">Module 11: Session Hijacking · 13 flashcards</a>
-            <a href="/ceh-v13/module-12/" class="module-link">Module 12: Evading IDS/Firewalls & Honeypots · 15 flashcards</a>
-            <a href="/ceh-v13/module-13/" class="module-link">Module 13: Hacking Web Servers · 8 flashcards</a>
-            <a href="/ceh-v13/module-14/" class="module-link">Module 14: Hacking Web Applications · 11 flashcards</a>
-            <a href="/ceh-v13/module-15/" class="module-link">Module 15: SQL Injection · 14 flashcards</a>
-            <a href="/ceh-v13/module-16/" class="module-link">Module 16: Hacking Wireless Networks · 13 flashcards</a>
-            <a href="/ceh-v13/module-17/" class="module-link">Module 17: Mobile Platforms & IoT · 12 flashcards</a>
-            <a href="/ceh-v13/module-18/" class="module-link">Module 18: Lateral Movement · 13 flashcards</a>
-            <a href="/ceh-v13/module-19/" class="module-link">Module 19: Post-Exploitation & Incident Response · 13 flashcards</a>
-            <a href="/ceh-v13/module-20/" class="module-link">Module 20: Cryptography · 17 flashcards</a>
-        </div>
-
-        <h2>CEH Exam Tools &amp; Technologies</h2>
-        <p>The exam assumes familiarity with the offensive-security toolkit: Nmap (SYN -sS, version detection -sV, OS detection -O), Wireshark packet filtering, Metasploit, Burp Suite for web testing, Nessus and Nikto, Hydra and John the Ripper, Aircrack-ng, and Kali or Parrot OS in a VMware or VirtualBox lab.</p>
-
-        <h2>Free CEH Flashcards for All Domains</h2>
-        <p>The 306 flashcards are organized by module so you can target weak areas instead of re-reading everything. Each card pairs the question with a concise answer covering the concept, why the exam tests it, and the real-world angle. The deck reshuffles automatically; your reviewed count is saved in your browser between visits.</p>
-
-        <h2>What Is CEHStudy?</h2>
-        <p>CEHStudy is a free, independent study platform for the EC-Council CEH v13 (312-50) exam: 306 flashcards across all 20 modules, 200 practice questions with explanations, a 263-term glossary, and a study page per module — no account required. All content is original material for educational purposes; CEHStudy is not affiliated with or endorsed by EC-Council.</p>
-
-        <h2>CEH vs Other Cybersecurity Certifications</h2>
-        <p><strong>CEH vs CompTIA Security+</strong> — CEH is offensive security and penetration testing; Security+ covers broader fundamentals and is often an entry-level prerequisite. <strong>CEH vs CISSP</strong> — CISSP is management-focused (architecture, policy); CEH is hands-on technical ethical hacking. <strong>CEH vs PenTest+</strong> — both cover penetration testing, but CEH spans a broader domain set including IoT/OT, cloud, and mobile. Pick the cert that fits your career goals.</p>
-
-        <h2>How to Study for the CEH Exam</h2>
-        <ul>
-            <li>Review all 20 modules once; the progress tracker shows your weak areas</li>
-            <li>Practice with randomized flashcards — the deck reshuffles automatically</li>
-            <li>Navigate with arrow keys on desktop or swipe on mobile</li>
-            <li>Revisit modules until every card is automatic — track progress in the stats panel</li>
-            <li>Pair review with hands-on labs: Nmap, Metasploit, Wireshark, plus official CEH study materials</li>
-        </ul>
-
-        <h2>Frequently Asked Questions About CEH Certification</h2>
-        <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">Is CEHStudy free?</h3>
- <p class="content-text">Yes — completely free, with no signup or registration required.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">What is CEH / CEH v13?</h3>
- <p class="content-text">Certified Ethical Hacker v13 is EC-Council's current certification covering 20 domains of ethical hacking and offensive security.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">Are these official EC-Council materials?</h3>
- <p class="content-text">No. CEHStudy is an independent study resource not affiliated with, endorsed by, or sponsored by EC-Council.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">Are these real CEH exam questions?</h3>
- <p class="content-text">No. These are original flashcards and practice questions covering the same topics and concepts as the official EC-Council CEH exam.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">How should I study for CEH?</h3>
- <p class="content-text">Drill all 20 modules with the flashcards and practice questions, target the weak areas the progress tracker shows, and add hands-on labs in Kali Linux.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">How many questions in the CEH exam?</h3>
- <p class="content-text">The CEH v13 exam has 125 multiple choice questions to be completed in 4 hours with a passing score of 60%.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">How hard is the CEH exam?</h3>
- <p class="content-text">It depends on your background — experienced candidates find it manageable; beginners should plan 4–8 weeks across all 20 modules.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">What is on the CEH exam?</h3>
- <p class="content-text">All 20 CEH v13 domains: footprinting, scanning, vulnerability analysis, system hacking, malware, social engineering, web attacks, cryptography, and cloud security.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">What are the CEH exam domains?</h3>
- <p class="content-text">The CEH v13 exam blueprint covers Footprinting & Reconnaissance (15%), Scanning Vulnerabilities (20%), Exploiting System Services (15%), Evading IDS/Firewalls (5%), Hacking Mobile Platforms (5%), IoT/OT (5%), Cloud Computing (5%), Social Engineering (10%), and more.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">What is the latest CEH version?</h3>
- <p class="content-text">CEH v13 is current — updated for modern attack vectors: lateral movement, cloud security, and IoT/OT.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">Is CEH worth it?</h3>
- <p class="content-text">Yes — CEH opens doors to penetration testing, ethical hacking, and cybersecurity roles with strong salary potential.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">CEH vs Security+ which is better?</h3>
- <p class="content-text">CEH focuses on offensive security; Security+ covers broader fundamentals. Both are valuable.</p>
- </div>
-
- <div class="faq-item">
- <h3 class="section-heading" style="margin-top:0;">Can I use these flashcards on mobile?</h3>
- <p class="content-text">Yes — the site is fully responsive on desktop, tablet, and mobile. Swipe to navigate on touch devices.</p>
- </div>
-
-        <h2>Free CEH Study Resources</h2>
-        <ul>
-            <li><a href="/">🃏 Free CEH Flashcards (All 20 Modules)</a> — 306 flashcards, no account, no sign-up, no paywall</li>
-            <li><a href="/ceh-practice-questions/">❓ Free CEH Practice Questions (200)</a> — 10 per module, each with a detailed explanation</li>
-            <li><a href="/ceh-v13/">📚 CEH v13 Modules (All 20 Domains)</a> — Module notes, key terms, and FAQs for every exam domain</li>
-            <li><a href="/glossary/">📖 CEH Glossary (263 Terms)</a> — A–Z cybersecurity definitions with CEH exam relevance</li>
-        </ul>
-
-        <div class="disclaimer-box">
-            <strong>EC-Council Disclaimer:</strong> CEHStudy is an independent study resource and is not affiliated with, endorsed by, or sponsored by EC-Council. CEH is a trademark of EC-Council. All exam content on this site is original material created for educational purposes only.
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-    <nav class="footer-nav" aria-label="Site navigation">
-        <a href="/">Flashcards</a>
-        <a href="/ceh-v13/">CEH v13 Modules</a>
-        <a href="/ceh-practice-questions/">Practice Questions</a>
-        <a href="/glossary/">Glossary</a>
-        <a href="/faq/">FAQ</a>
-        <a href="/about/">About</a>
-        <a href="/contact/">Contact</a>
-        <a href="/privacy/">Privacy</a>
-        <a href="/disclaimer/">Disclaimer</a>
-    </nav>
-    <p class="footer-copy">CEHStudy — Free CEH v13 Study Resources. Not affiliated with EC-Council.</p>
-</footer>
-
-    <!-- Stats Dashboard Panel -->
-    <div class="stats-panel" id="statsPanel"></div>
-
-    <!-- Flashcard App Scripts -->
-    <script src="data.js"></script>
-    <script src="flashcards_app.js"></script>
-    <!-- WebMCP agent tools (progressive enhancement; silent no-op when unsupported) -->
-    <script src="webmcp.js"></script>
-</body>
-</html>
+    function recordReview(moduleId) {
+        const stats = getStats();
+        stats.totalReviews = (stats.totalReviews || 0) + 1;
+   
