@@ -251,6 +251,20 @@
         }, 200);
     }
 
+    function updateBackgroundMilestone() {
+        const body = document.body;
+        // Remove all milestone classes first
+        body.classList.remove('bg-milestone-100', 'bg-milestone-200', 'bg-milestone-300');
+        
+        if (sessionReviewedCount >= 300) {
+            body.classList.add('bg-milestone-300');
+        } else if (sessionReviewedCount >= 200) {
+            body.classList.add('bg-milestone-200');
+        } else if (sessionReviewedCount >= 100) {
+            body.classList.add('bg-milestone-100');
+        }
+    }
+
     function renderCard() {
         // Reset flip state when rendering new card
         resetCardFlip();
@@ -408,6 +422,9 @@
                 flameContainer.classList.add('fire-active', flameClass);
             }
         }
+
+        // Background color milestones at 100, 200, 300 cards
+        updateBackgroundMilestone();
 
         // Pulse animation on counter when active
         if (sessionReviewedCount > 0 && reviewedLabelEl) {
