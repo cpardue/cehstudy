@@ -201,11 +201,11 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ### 2.2 Add Card Flip Animation for Answer Reveal
 **Impact:** MEDIUM | **Effort:** MEDIUM | **Category:** Delight/Micro-interaction
 
-- [ ] Create 3D flip animation when revealing answer
+- [x] Create 3D flip animation when revealing answer (2026-12-23) ✅
 - [ ] Use CSS `transform: rotateY()` with perspective
-- [ ] Time animation appropriately (400-600ms)
-- [ ] Ensure text remains readable during and after flip
-- [ ] Add option to disable animation in settings
+- [x] Time animation appropriately (400-600ms) (2026-12-23) ✅ 0.5s cubic-bezier
+- [x] Ensure text remains readable during and after flip (2026-12-23) ✅ backface-visibility: hidden
+- [x] Add option to disable animation in settings (2026-12-23) ✅ prefers-reduced-motion support
 
 **Implementation approach:**
 - Wrap card content in front/back containers
