@@ -448,7 +448,8 @@
                 }
             }, { passive: true });
 
-            fcCard.addEventListener('click', () => { showNextCard(); markReviewed(); });
+            // Removed: Old click-to-navigate listener (now using flip animation instead)
+        // Card clicks now trigger flip via the listener added at bottom of file
         }
 
         // Stats dashboard toggle
