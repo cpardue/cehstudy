@@ -1,0 +1,477 @@
+# CEHStudy Flashcard UI Improvements - Implementation TODO
+
+**Repository:** cehstudy  
+**Last Updated:** 2026-12-23  
+**Status:** Planning Phase Complete, Ready for Implementation
+
+---
+
+## 📋 Instructions for Future Sessions
+
+**IMPORTANT:** Before starting work on any item:
+1. Check the checkbox status `[ ]` or `[x]` for each task
+2. Only implement items marked with `[ ]` (incomplete)
+3. Mark completed items as `[x]` immediately after finishing
+4. Add completion date in parentheses next to checked items
+5. This prevents duplicate work and keeps session context clean
+
+**Example:**
+- `[x] Fixed card height consistency (2026-12-24)` ← Already done, skip this
+- `[ ] Add slide transitions` ← Not done, implement this
+
+---
+
+## 🎯 Priority 1: High Impact Quick Wins
+
+### 1.1 Fix Card Height Consistency
+**Impact:** HIGH | **Effort:** LOW | **Category:** Visual Stability
+
+- [ ] Set fixed height for all flashcards to prevent size jumping
+  - Desktop: `height: 360px` (or test optimal value)
+  - Tablet: `height: 320px`
+  - Mobile: `height: 280px`
+- [ ] Add text overflow handling with ellipsis or scrollable areas
+- [ ] Implement "read more" expansion if answers exceed card space
+- [ ] Test with longest questions and answers from all 20 modules
+- [ ] Verify consistent appearance across different content lengths
+
+**Files to modify:**
+- `styles.css` - Update `.fc-card` height properties
+- Possibly add new CSS classes for overflow handling
+
+**Testing checklist:**
+- [ ] Click through 20+ random cards, verify no size changes
+- [ ] Test on mobile viewport (375px width)
+- [ ] Test on tablet viewport (768px width)
+- [ ] Test on desktop viewport (1920px width)
+
+---
+
+### 1.2 Add Smooth Slide Transitions Between Cards
+**Impact:** HIGH | **Effort:** MEDIUM | **Category:** Animation/UX
+
+- [ ] Implement slide-out-left animation for exiting card
+- [ ] Implement slide-in-right animation for entering card
+- [ ] Apply animations via JavaScript when navigating (forward/backward)
+- [ ] Ensure animations respect `prefers-reduced-motion` media query
+- [ ] Test animation timing (target: 300ms total)
+- [ ] Verify no layout shift during transitions
+
+**CSS Classes to create:**
+```css
+.card-exit-left { /* slides out to left */ }
+.card-enter-right { /* slides in from right */ }
+.card-exit-right { /* for backward navigation */ }
+.card-enter-left { /* for backward navigation */ }
+```
+
+**JavaScript changes needed:**
+- `flashcards_app.js` - Update `renderCard()` function
+- Add animation class application logic
+- Handle animation completion callbacks
+
+**Testing checklist:**
+- [ ] Forward navigation shows smooth slide-left/slide-right
+- [ ] Backward navigation shows smooth slide-right/slide-left
+- [ ] Rapid clicking doesn't break animations
+- [ ] Reduced motion preference disables animations gracefully
+
+---
+
+### 1.3 Improve Secondary Text Contrast
+**Impact:** MEDIUM | **Effort:** LOW | **Category:** Accessibility/Readability
+
+- [ ] Change secondary text color from `#646669` to brighter value
+  - Target: `#8a8c8f` or higher (aim for 4.5:1+ contrast ratio)
+- [ ] Verify contrast meets WCAG AA standards using browser dev tools
+- [ ] Check all instances of dim/secondary text throughout the interface
+- [ ] Test readability on various screen brightness levels
+
+**Files to modify:**
+- `styles.css` - Update CSS variable or specific color values
+
+**Testing checklist:**
+- [ ] Use WebAIM Contrast Checker to verify ratios
+- [ ] Test on mobile device in bright sunlight simulation
+- [ ] Verify all text remains readable
+
+---
+
+## 🎨 Priority 2: Visual Polish & Engagement
+
+### 2.1 Enhance Button Hover and Active States
+**Impact:** MEDIUM | **Effort:** LOW | **Category:** Interaction Design
+
+- [ ] Add subtle scale transform on hover (`transform: scale(1.05)`)
+- [ ] Implement ripple effect on click (Material Design inspired)
+- [ ] Add smooth transition timing (`transition: all 0.2s ease`)
+- [ ] Ensure disabled state is clearly distinguishable but not invisible
+- [ ] Test keyboard focus states match hover states
+
+**Files to modify:**
+- `styles.css` - Update `.chevron-btn`, `.stats-toggle`, and other interactive elements
+
+**Testing checklist:**
+- [ ] Hover over all buttons, verify smooth scaling
+- [ ] Click buttons, verify ripple or press feedback
+- [ ] Tab through buttons, verify focus visibility
+- [ ] Check disabled state is perceivable
+
+---
+
+### 2.2 Add Card Flip Animation for Answer Reveal
+**Impact:** MEDIUM | **Effort:** MEDIUM | **Category:** Delight/Micro-interaction
+
+- [ ] Create 3D flip animation when revealing answer
+- [ ] Use CSS `transform: rotateY()` with perspective
+- [ ] Time animation appropriately (400-600ms)
+- [ ] Ensure text remains readable during and after flip
+- [ ] Add option to disable animation in settings
+
+**Implementation approach:**
+- Wrap card content in front/back containers
+- Use `transform-style: preserve-3d` on parent
+- Apply `backface-visibility: hidden` to both sides
+- Trigger flip via JavaScript class toggle
+
+**Testing checklist:**
+- [ ] Flip animation looks smooth and professional
+- [ ] Text doesn't appear mirrored during rotation
+- [ ] Animation completes properly every time
+- [ ] Works on mobile touch devices
+
+---
+
+### 2.3 Add Module Color Coding
+**Impact:** MEDIUM | **Effort:** MEDIUM | **Category:** Visual Hierarchy
+
+- [ ] Define color palette for different module categories
+  - Example: Networking = blue, Web Security = purple, Cryptography = green
+- [ ] Add colored accent bar or badge to each card based on module
+- [ ] Update module label styling to use category colors
+- [ ] Ensure colors maintain accessibility contrast ratios
+
+**Color suggestions:**
+```css
+--module-networking: #4a9eff;
+--module-web-security: #a855f7;
+--module-cryptography: #39ff88; /* existing accent */
+--module-system-hacking: #f59e0b;
+--module-malware: #ef4444;
+/* ... define for all 20 modules or group into categories */
+```
+
+**Files to modify:**
+- `styles.css` - Add color variables and card accent styles
+- `flashcards_app.js` - Apply module-specific classes during render
+
+**Testing checklist:**
+- [ ] Each module displays appropriate color
+- [ ] Colors are distinct enough to differentiate at a glance
+- [ ] Contrast ratios meet accessibility standards
+- [ ] Colors work in both light and dark modes (if applicable)
+
+---
+
+### 2.4 Add Difficulty Indicators
+**Impact:** LOW-MEDIUM | **Effort:** MEDIUM | **Category:** User Guidance
+
+- [ ] Define difficulty levels (beginner, intermediate, advanced)
+- [ ] Add visual indicator (dots, bars, or badges) to each card
+- [ ] Use color coding: green/yellow/red or similar
+- [ ] Consider adding difficulty filter option in stats panel
+
+**Data structure needed:**
+- Each flashcard needs a `difficulty` property added to data source
+- May need to manually categorize existing 306 cards
+
+**Testing checklist:**
+- [ ] Difficulty indicators display correctly
+- [ ] Colors are intuitive and accessible
+- [ ] Filter functionality works (if implemented)
+
+---
+
+## 🔧 Priority 3: Code Quality & Maintenance
+
+### 3.1 Fix Unused CSS Animation Class
+**Impact:** LOW | **Effort:** VERY LOW | **Category:** Code Cleanup
+
+- [ ] Remove or utilize the unused `.card-enter` class in CSS
+- [ ] Document why it exists if keeping it
+- [ ] Or integrate it into the new transition system from 1.2
+
+**Files to modify:**
+- `styles.css` - Remove line defining `.fc-card.card-enter`
+
+---
+
+### 3.2 Add Keyboard Shortcut Hints Overlay
+**Impact:** LOW | **Effort:** MEDIUM | **Category:** discoverability
+
+- [ ] Create overlay that appears when pressing '?' key
+- [ ] List all available keyboard shortcuts
+- [ ] Include: Arrow keys, Space, Escape, etc.
+- [ ] Make dismissible with Escape or click outside
+- [ ] Add help icon button as alternative trigger
+
+**Files to modify:**
+- New HTML element for overlay
+- `styles.css` - Overlay styling
+- `flashcards_app.js` - Keyboard listener and toggle logic
+
+---
+
+### 3.3 Implement Pull-to-Refresh on Mobile
+**Impact:** LOW | **Effort:** HIGH | **Category:** Mobile UX
+
+- [ ] Add touch event listeners for pull-down gesture
+- [ ] Show loading indicator during refresh
+- [ ] Reshuffle deck and reset view on release
+- [ ] Add haptic feedback if supported (Vibration API)
+
+**Note:** This is complex and may not be worth the effort for marginal gain. Consider skipping unless users request it.
+
+---
+
+## 📱 Priority 4: Mobile Experience Enhancements
+
+### 4.1 Add Swipe Gesture Visualization
+**Impact:** LOW | **Effort:** MEDIUM | **Category:** Mobile UX
+
+- [ ] Show visual trail or finger indicator during swipe
+- [ ] Fade out visualization after gesture completes
+- [ ] Only activate on touch devices
+
+---
+
+### 4.2 Optimize Landscape Mode
+**Impact:** LOW | **Effort:** MEDIUM | **Category:** Responsive Design
+
+- [ ] Adjust card layout for landscape orientation
+- [ ] Consider side-by-side question/answer layout
+- [ ] Ensure navigation buttons remain accessible
+- [ ] Test on various device orientations
+
+---
+
+### 4.3 Add Haptic Feedback (Optional)
+**Impact:** VERY LOW | **Effort:** LOW | **Category:** Mobile Enhancement
+
+- [ ] Use Vibration API for card swipe feedback
+- [ ] Keep vibration duration short (< 50ms)
+- [ ] Make it optional via settings toggle
+- [ ] Test on iOS and Android (note: iOS support is limited)
+
+---
+
+## ♿ Priority 5: Accessibility Improvements
+
+### 5.1 Add ARIA Labels to Navigation Buttons
+**Impact:** HIGH | **Effort:** VERY LOW | **Category:** Accessibility
+
+- [ ] Add `aria-label="Previous card"` to left arrow button
+- [ ] Add `aria-label="Next card"` to right arrow button
+- [ ] Add `aria-label="Toggle statistics"` to stats button
+- [ ] Verify with screen reader testing
+
+**Files to modify:**
+- HTML template files - Add aria-label attributes
+
+---
+
+### 5.2 Implement Reduced Motion Support
+**Impact:** MEDIUM | **Effort:** LOW | **Category:** Accessibility
+
+- [ ] Add `@media (prefers-reduced-motion: reduce)` queries
+- [ ] Disable or simplify animations when preference is set
+- [ ] Ensure functionality remains intact without animations
+
+**CSS pattern:**
+```css
+@media (prefers-reduced-motion: reduce) {
+  .fc-card,
+  .chevron-btn {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+```
+
+---
+
+### 5.3 Add Focus Visible Styles
+**Impact:** MEDIUM | **Effort:** LOW | **Category:** Accessibility
+
+- [ ] Ensure all interactive elements have visible focus indicators
+- [ ] Use `:focus-visible` pseudo-class for keyboard-only focus
+- [ ] Make focus rings prominent enough (minimum 2px outline)
+- [ ] Test with keyboard-only navigation
+
+---
+
+### 5.4 Verify Color Contrast Ratios
+**Impact:** HIGH | **Effort:** LOW | **Category:** Accessibility
+
+- [ ] Audit all text/background color combinations
+- [ ] Ensure normal text meets 4.5:1 ratio (WCAG AA)
+- [ ] Ensure large text meets 3:1 ratio
+- [ ] Document any exceptions and justify them
+
+**Tools:**
+- Browser DevTools contrast checker
+- WebAIM Contrast Checker online tool
+
+---
+
+## 📊 Priority 6: Progress Visualization Enhancements
+
+### 6.1 Add Circular Progress Indicator
+**Impact:** LOW | **Effort:** MEDIUM | **Category:** Visual Enhancement
+
+- [ ] Replace or supplement linear progress bar with circular design
+- [ ] Show percentage complete visually
+- [ ] Animate progress fill smoothly
+- [ ] Position near stats button or in header
+
+---
+
+### 6.2 Add Module-Specific Progress Rings
+**Impact:** LOW | **Effort:** HIGH | **Category:** Visual Enhancement
+
+- [ ] Display small progress ring around each module link
+- [ ] Show completion percentage per module
+- [ ] Update rings as user reviews cards
+- [ ] Consider this a "nice to have" - may be too complex
+
+---
+
+### 6.3 Enhance Streak Visualization
+**Impact:** LOW | **Effort:** MEDIUM | **Category:** Gamification
+
+- [ ] Make flame icon grow with consecutive reviews
+- [ ] Add color intensity based on streak length
+- [ ] Consider adding streak milestones (10, 25, 50, 100)
+- [ ] Animate streak increases
+
+---
+
+## 🐛 Bug Fixes & Technical Debt
+
+### 7.1 Fix Stats Button Positioning Issue
+**Impact:** LOW | **Effort:** LOW | **Category:** Layout Bug
+
+- [ ] Investigate `position: absolute; top: -40px` on stats toggle
+- [ ] Verify it doesn't overlap or get clipped on small viewports
+- [ ] Adjust positioning if needed
+
+---
+
+### 7.2 Review Disabled Button Visibility
+**Impact:** LOW | **Effort:** VERY LOW | **Category:** UX Bug
+
+- [ ] Check if disabled buttons (--bg3 color) are too hard to see
+- [ ] Increase contrast slightly if needed
+- [ ] Ensure users understand when navigation is unavailable
+
+---
+
+## 📝 Documentation & Testing
+
+### 8.1 Update README with New Features
+**Impact:** LOW | **Effort:** LOW | **Category:** Documentation
+
+- [ ] Document new keyboard shortcuts (if added)
+- [ ] Update feature list with improvements
+- [ ] Add screenshots or GIFs of new animations
+
+---
+
+### 8.2 Cross-Browser Testing
+**Impact:** MEDIUM | **Effort:** MEDIUM | **Category:** Quality Assurance
+
+- [ ] Test on Chrome/Chromium (latest)
+- [ ] Test on Firefox (latest)
+- [ ] Test on Safari (latest, especially iOS)
+- [ ] Test on Edge (latest)
+- [ ] Verify animations work consistently across browsers
+
+---
+
+### 8.3 Performance Audit
+**Impact:** LOW | **Effort:** MEDIUM | **Category:** Optimization
+
+- [ ] Run Lighthouse audit after changes
+- [ ] Check for layout shifts or performance regressions
+- [ ] Optimize any heavy animations if needed
+- [ ] Verify bundle size hasn't increased significantly
+
+---
+
+## 🎬 Implementation Order Recommendation
+
+**Sprint 1 (Week 1):** Priority 1 items
+- 1.1 Card height consistency
+- 1.2 Slide transitions  
+- 1.3 Text contrast improvement
+
+**Sprint 2 (Week 2):** Priority 2 items + quick wins
+- 2.1 Button hover states
+- 3.1 Remove unused CSS
+- 5.1 ARIA labels
+- 5.4 Color contrast verification
+
+**Sprint 3 (Week 3):** Remaining high-value items
+- 2.2 Card flip animation
+- 5.2 Reduced motion support
+- 5.3 Focus visible styles
+- 8.2 Cross-browser testing
+
+**Sprint 4+ (As time permits):** Lower priority enhancements
+- Remaining Priority 2-6 items based on user feedback and available time
+
+---
+
+## 📌 Notes & Decisions Log
+
+**Decisions made:**
+- Using slide transitions instead of fade for better spatial awareness
+- Fixed height approach chosen over dynamic sizing for consistency
+- Color coding will use existing green accent as base, expand from there
+
+**Open questions:**
+- Should difficulty indicators be user-editable or static?
+- Do we want sound effects option (likely no - can be distracting)?
+- What's the optimal fixed card height after testing?
+
+**Known constraints:**
+- Must maintain backward compatibility with existing localStorage data
+- Cannot break existing keyboard navigation
+- Must keep site fully functional without JavaScript (progressive enhancement)
+
+---
+
+## ✅ Completion Tracking
+
+**Total Items:** ~45 individual tasks  
+**Completed:** 0 / 45  
+**Last Session Date:** 2026-12-23 (planning only)
+
+**Session Log:**
+- 2026-12-23: Initial analysis and TODO creation by Cline AI assistant
+
+---
+
+## 🔗 Related Files in Repository
+
+Key files you'll likely modify:
+- `styles.css` - Main stylesheet
+- `flashcards_app.js` - Flashcard logic and rendering
+- `index.html` or template files - HTML structure
+- Module data files (if separate) - For difficulty ratings
+
+Check the repository structure to confirm exact file paths before starting work.
+
+---
+
+**Remember:** Always check task status before implementing. Mark tasks complete immediately after finishing to avoid duplicate work across sessions!
