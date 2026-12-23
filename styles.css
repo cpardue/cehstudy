@@ -249,3 +249,220 @@ a:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
+
+/* === Gamification Features CSS === */
+
+/* Feature 1: Enhanced Flame Intensity Levels */
+#flameContainer.fire-small {
+    font-size: 0.9rem;
+    opacity: 1;
+    transform: scale(1);
+}
+#flameContainer.fire-medium {
+    font-size: 1.2rem;
+    opacity: 1;
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 4px rgba(255, 107, 53, 0.6));
+}
+#flameContainer.fire-blazing {
+    font-size: 1.5rem;
+    opacity: 1;
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 8px rgba(255, 107, 53, 0.8));
+    animation: flame-flicker 0.5s ease-in-out infinite alternate;
+}
+@keyframes flame-flicker {
+    0% { transform: scale(1.2) rotate(-2deg); }
+    100% { transform: scale(1.25) rotate(2deg); }
+}
+
+/* Counter pulse animation */
+.counter-pulse {
+    animation: counter-pulse-anim 0.6s ease;
+}
+@keyframes counter-pulse-anim {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); color: var(--accent); }
+    100% { transform: scale(1); }
+}
+
+/* Feature 2: Milestone Stars on Progress Bar */
+.progress-bar-container {
+    position: relative; /* Ensure stars can be positioned absolutely */
+}
+.milestone-star {
+    position: absolute;
+    top: -8px;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    opacity: 0.3;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+}
+.milestone-star.star-lit {
+    opacity: 1;
+    animation: star-pop 0.4s ease;
+    filter: drop-shadow(0 0 3px rgba(255, 215, 0, 0.8));
+}
+@keyframes star-pop {
+    0% { transform: translateX(-50%) scale(0.5); }
+    50% { transform: translateX(-50%) scale(1.3); }
+    100% { transform: translateX(-50%) scale(1); }
+}
+
+/* Feature 3: Combo Display */
+.combo-display {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+}
+.combo-display.combo-active {
+    opacity: 1;
+}
+.combo-display.combo-hot {
+    color: #ff6b35;
+    font-size: 1.8rem;
+}
+.combo-display.combo-blazing {
+    color: #ffd700;
+    font-size: 2rem;
+    text-shadow: 0 0 12px rgba(255, 215, 0, 0.6), 0 2px 8px rgba(0,0,0,0.3);
+}
+.combo-display.combo-pop {
+    animation: combo-pop-anim 0.4s ease;
+}
+@keyframes combo-pop-anim {
+    0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+    50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+
+/* Feature 4: Confetti & Deck Complete Modal */
+.confetti-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+}
+.confetti-piece {
+    position: absolute;
+    top: -20px;
+    width: 10px;
+    height: 10px;
+    animation: confetti-fall linear forwards;
+}
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.deck-complete-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+.deck-complete-modal.modal-visible {
+    opacity: 1;
+}
+.deck-complete-content {
+    background: var(--bg2, #1a1a2e);
+    border: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 32px 40px;
+    text-align: center;
+    max-width: 400px;
+    width: 90%;
+    transform: scale(0.8);
+    transition: transform 0.3s ease;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+.deck-complete-modal.modal-visible .deck-complete-content {
+    transform: scale(1);
+}
+.deck-complete-icon {
+    font-size: 3rem;
+    margin-bottom: 12px;
+}
+.deck-complete-content h2 {
+    color: var(--accent);
+    font-size: 1.5rem;
+    margin: 0 0 12px 0;
+}
+.deck-complete-stats {
+    color: var(--text1, #eee);
+    font-size: 1rem;
+    margin: 8px 0;
+}
+.deck-complete-session {
+    color: var(--text2, #aaa);
+    font-size: 0.85rem;
+    margin: 8px 0 20px 0;
+}
+.deck-complete-dismiss {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.deck-complete-dismiss:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* Mobile adjustments for gamification */
+@media (max-width: 600px) {
+    .combo-display {
+        font-size: 1.2rem;
+    }
+    .combo-display.combo-hot {
+        font-size: 1.4rem;
+    }
+    .combo-display.combo-blazing {
+        font-size: 1.6rem;
+    }
+    .milestone-star {
+        font-size: 0.6rem;
+        top: -6px;
+    }
+    #flameContainer.fire-blazing {
+        font-size: 1.2rem;
+    }
+    .deck-complete-content {
+        padding: 24px 20px;
+    }
+}
