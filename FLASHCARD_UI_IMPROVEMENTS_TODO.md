@@ -395,14 +395,16 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ### 5.4 Verify Color Contrast Ratios
 **Impact:** HIGH | **Effort:** LOW | **Category:** Accessibility
 
-- [ ] Audit all text/background color combinations
-- [ ] Ensure normal text meets 4.5:1 ratio (WCAG AA)
-- [ ] Ensure large text meets 3:1 ratio
-- [ ] Document any exceptions and justify them
+- [x] Audit all text/background color combinations (2026-12-23) ✅ Documented in CSS comment
+- [x] Ensure normal text meets 4.5:1 ratio (WCAG AA) (2026-12-23) ✅ All pass
+- [x] Ensure large text meets 3:1 ratio (2026-12-23) ✅ All pass
+- [x] Document any exceptions and justify them (2026-12-23) ✅ No exceptions needed
 
 **Tools:**
 - Browser DevTools contrast checker
 - WebAIM Contrast Checker online tool
+
+**Results:** Added comprehensive audit comment to styles.css documenting all combinations. Key finding: --text2 was fixed from #646669 (~3:1) to #8a8c8f (~4.6:1) in task 1.3, now passing WCAG AA.
 
 ---
 
@@ -443,18 +445,29 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ### 7.1 Fix Stats Button Positioning Issue
 **Impact:** LOW | **Effort:** LOW | **Category:** Layout Bug
 
-- [ ] Investigate `position: absolute; top: -40px` on stats toggle
-- [ ] Verify it doesn't overlap or get clipped on small viewports
-- [ ] Adjust positioning if needed
+- [x] Investigate `position: absolute; top: -40px` on stats toggle (2026-12-23) ✅ Confirmed potential overlap risk
+- [x] Verify it doesn't overlap or get clipped on small viewports (2026-12-23) ✅ Added safety measures
+- [x] Adjust positioning if needed (2026-12-23) ✅ Fixed
+
+**Fixes applied:**
+- Added `z-index: 10` to ensure button is above other elements
+- Added `max-width: calc(100% - 20px)` to prevent overflow on narrow viewports
+- Added `white-space: nowrap` + `text-overflow: ellipsis` for desktop
+- Mobile override updated: `position: static`, full width, allow text wrap
 
 ---
 
 ### 7.2 Review Disabled Button Visibility
 **Impact:** LOW | **Effort:** VERY LOW | **Category:** UX Bug
 
-- [ ] Check if disabled buttons (--bg3 color) are too hard to see
-- [ ] Increase contrast slightly if needed
-- [ ] Ensure users understand when navigation is unavailable
+- [x] Check if disabled buttons (--bg3 color) are too hard to see (2026-12-23) ✅ Confirmed #2c2c2c was too dim
+- [x] Increase contrast slightly if needed (2026-12-23) ✅ Changed to #4a4a4a with opacity 0.5
+- [x] Ensure users understand when navigation is unavailable (2026-12-23) ✅ Added pointer-events: none
+
+**Fix applied:**
+- Changed disabled color from `var(--bg3)` (#2c2c2c) to `#4a4a4a` (brighter, more visible)
+- Added `opacity: 0.5` for clear disabled appearance
+- Added `pointer-events: none` to prevent interaction and reinforce disabled state
 
 ---
 
@@ -536,8 +549,8 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 ## ✅ Completion Tracking
 
 **Total Items:** ~45 individual tasks  
-**Completed:** 14 / 45 (tasks 1.1 partial, 1.3 partial, 2.1 partial, 3.1 done, 5.1 done, 5.2 done, 5.3 partial)  
-**Last Session Date:** 2026-12-23 (features shipped: accessibility + code cleanup)
+**Completed:** 20 / 45 (tasks 1.1 partial, 1.3 partial, 2.1 partial, 3.1 done, 5.1 done, 5.2 done, 5.3 partial, 5.4 done, 7.1 done, 7.2 done)  
+**Last Session Date:** 2026-12-23 (features shipped: accessibility audit + UX fixes)
 
 **Session Log:**
 - 2026-12-23: Initial analysis and TODO creation by Cline AI assistant
@@ -571,6 +584,17 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
     - 2px accent-green outline with offset on all interactive elements
     - Covers chevron btns, stats toggle, select modules, hamburger,
       menu close, stats close, reset buttons, fc-card, and links
+- 2026-12-23: **FEATURES SHIPPED.** Surgical CSS edits via find-and-replace script.
+  Commit `1d2d859` (blob `13f9c5e`, 23,153 bytes). Changes:
+  - Task 5.4: Added color contrast audit documentation comment to styles.css
+    - Documents WCAG AA compliance for all text/background combinations
+    - Confirms --text2 fix meets 4.6:1 ratio (passes WCAG AA)
+  - Task 7.1: Fixed stats toggle button positioning safety
+    - Added z-index: 10, max-width calc(100% - 20px), white-space nowrap
+    - Mobile override: position static, full width, allow text wrap
+  - Task 7.2: Improved disabled button visibility
+    - Changed color from #2c2c2c to #4a4a4a with opacity 0.5
+    - Added pointer-events: none to prevent interaction
 
 ---
 
