@@ -214,6 +214,34 @@
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
+
+    // === Card Transition Helper (Task 1.2) ===
+    let isTransitioning = false;
+    
+    function animateCardTransition(direction, callback) {
+        if (isTransitioning) return;
+        isTransitioning = true;
+        
+        const exitClass = direction === 'next' ? 'slide-out-left' : 'slide-out-right';
+        const enterClass = direction === 'next' ? 'slide-in-right' : 'slide-in-left';
+        
+        // Exit animation
+        fcCard.classList.add(exitClass);
+        
+        setTimeout(() => {
+            fcCard.classList.remove(exitClass);
+            callback();
+            
+            // Enter animation
+            fcCard.classList.add(enterClass);
+            
+            setTimeout(() => {
+                fcCard.classList.remove(enterClass);
+                isTransitioning = false;
+            }, 200);
+        }, 200);
+    }
+
     function renderCard() {
         if (allCards.length === 0) {
             fcCard.innerHTML = '';
@@ -303,25 +331,33 @@
 
     // === Navigation ===
     function showNextCard() {
-        if (allCards.length === 0) return;
+        if (allCards.length === 0 || isTransitioning) return;
+        
         if (currentIndex < allCards.length - 1) {
-            currentIndex++;
-            saveIndex();
-            renderCard();
+            animateCardTransition('next', () => {
+                currentIndex++;
+                saveIndex();
+                renderCard();
+            });
         } else {
             shuffleDeck = true;
             buildDeck();
-            renderCard();
-            updateReviewCount();
+            animateCardTransition('next', () => {
+                renderCard();
+                updateReviewCount();
+            });
         }
     }
 
     function showPrevCard() {
-        if (allCards.length === 0) return;
+        if (allCards.length === 0 || isTransitioning) return;
+        
         if (currentIndex > 0) {
-            currentIndex--;
-            saveIndex();
-            renderCard();
+            animateCardTransition('prev', () => {
+                currentIndex--;
+                saveIndex();
+                renderCard();
+            });
         }
     }
 
