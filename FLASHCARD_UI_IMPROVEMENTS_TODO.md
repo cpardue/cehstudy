@@ -285,21 +285,6 @@ Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (sty
 
 ---
 
-### 3.2 Add Keyboard Shortcut Hints Overlay
-**Impact:** LOW | **Effort:** MEDIUM | **Category:** discoverability
-
-- [ ] Create overlay that appears when pressing '?' key
-- [ ] List all available keyboard shortcuts
-- [ ] Include: Arrow keys, Space, Escape, etc.
-- [ ] Make dismissible with Escape or click outside
-- [ ] Add help icon button as alternative trigger
-
-**Files to modify:**
-- New HTML element for overlay
-- `styles.css` - Overlay styling
-- `flashcards_app.js` - Keyboard listener and toggle logic
-
----
 
 ### 3.3 Implement Pull-to-Refresh on Mobile
 **Impact:** LOW | **Effort:** HIGH | **Category:** Mobile UX
