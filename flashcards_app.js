@@ -471,7 +471,10 @@
         
         // Show combo display if active
         if (comboCount >= 2) {
+            console.log('[COMBO] Showing x' + comboCount + ' (time since last: ' + timeSinceLast + 'ms)');
             showComboDisplay(comboCount);
+        } else {
+            console.log('[COMBO] Not showing - count=' + comboCount + ', lastReviewTime=' + lastReviewTime);
         }
         
         updateReviewCount();
@@ -560,8 +563,8 @@
         if (!comboEl) {
             comboEl = document.createElement('div');
             comboEl.id = 'comboDisplay';
-            comboEl.className = 'combo-display';
-            document.querySelector('.flashcard-section').appendChild(comboEl);
+            // Append directly to body with fixed positioning for reliability
+            document.body.appendChild(comboEl);
         }
         
         // Scale intensity with combo level
