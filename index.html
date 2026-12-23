@@ -282,9 +282,15 @@
                     <p>All 20 modules included — flashcards will appear here, randomized with no repeats.</p>
                     <p style="margin-top:16px;color:var(--accent)">Use ❮ ❯ arrow buttons or swipe to navigate.</p>
                 </div>
-                <div class="fc-module-label hidden" id="fcModuleLabel"></div>
-                <div class="fc-title hidden" id="fcTitle"></div>
-                <div class="fc-info hidden" id="fcInfo"></div>
+                <div class="fc-card-inner">
+                    <div class="fc-card-front">
+                        <div class="fc-module-label hidden" id="fcModuleLabel"></div>
+                        <div class="fc-title hidden" id="fcTitle"></div>
+                    </div>
+                    <div class="fc-card-back">
+                        <div class="fc-info hidden" id="fcInfo"></div>
+                    </div>
+                </div>
             </div>
             <button class="chevron-btn" id="nextBtn" aria-label="Next card">❯</button>
         </div>
