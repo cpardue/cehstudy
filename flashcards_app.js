@@ -10,6 +10,14 @@
     let reviewedSet = new Set();
     let shuffleDeck = true;
     let sessionReviewedCount = 0; // resets on page load
+    
+    // Gamification state
+    let comboCount = 0;           // consecutive quick reviews
+    let lastReviewTime = 0;       // timestamp of last card review
+    let comboTimer = null;        // timeout to reset combo
+    const COMBO_WINDOW_MS = 5000; // combo resets after 5s idle
+    let deckPassCount = 0;        // how many times user has completed the full deck
+    let sessionStartTime = 0;     // when current session started
 
     // Spaced repetition state: { "moduleId-qHash": { lastReview: timestamp, ease: number, interval: number, repetitions: number } }
     let srData = {};
@@ -39,6 +47,7 @@
         try {
             loadFromStorage();
             sessionReviewedCount = 0; // reset session counter on page load
+            sessionStartTime = Date.now();
             buildDeck();
             setupEventListeners();
             renderCard();
@@ -294,11 +303,50 @@
 
     function updateProgress() {
         if (allCards.length === 0) {
-            progressBar.style.width = '0%';
+            if (progressBar) progressBar.style.width = '0%';
             return;
         }
         const pct = ((currentIndex + 1) / allCards.length) * 100;
         if (progressBar) progressBar.style.width = pct + '%';
+        
+        // Feature 2: Update milestone stars on progress bar
+        updateMilestoneStars();
+    }
+    
+    function updateMilestoneStars() {
+        const container = document.getElementById('progressContainer');
+        if (!container) return;
+        
+        // Remove existing stars
+        container.querySelectorAll('.milestone-star').forEach(s => s.remove());
+        
+        if (allCards.length === 0) return;
+        
+        // Add star markers every 5 cards
+        for (let i = 5; i < allCards.length; i += 5) {
+            const starPct = ((i + 1) / allCards.length) * 100;
+            const star = document.createElement('div');
+            star.className = 'milestone-star';
+            star.style.left = starPct + '%';
+            
+            // Light up if user has passed this milestone in current session
+            const cardsReviewedInSession = Math.min(sessionReviewedCount, allCards.length);
+            if (cardsReviewedInSession >= i) {
+                star.classList.add('star-lit');
+            }
+            
+            star.textContent = '\u2B50';
+            container.appendChild(star);
+        }
+        
+        // Show "X more to next star" hint
+        const nextMilestone = Math.ceil((currentIndex + 1) / 5) * 5;
+        const cardsToNext = nextMilestone - (currentIndex + 1);
+        if (cardsToNext > 0 && cardsToNext <= 10 && allCards.length > 0) {
+            fcHint.textContent = cardsToNext + ' more card' + (cardsToNext === 1 ? '' : 's') + ' to next \u2B50';
+        } else {
+            fcHint.textContent = 'Arrow keys or swipe to navigate';
+        }
     }
 
     function updateReviewCount() {
@@ -307,38 +355,34 @@
 
         const reviewedLabelEl = document.getElementById('reviewedLabel');
         const flameContainer = document.getElementById('flameContainer');
-        const isFlameMilestone = sessionReviewedCount > 0 && sessionReviewedCount % 5 === 0;
+        
+        // Feature 1: Escalating flame intensity based on session count
+        let flameEmoji = '';
+        let flameClass = '';
+        if (sessionReviewedCount >= 20) {
+            flameEmoji = '\u{1F525}\u{1F525}\u{1F525}'; // blazing
+            flameClass = 'fire-blazing';
+        } else if (sessionReviewedCount >= 10) {
+            flameEmoji = '\u{1F525}\u{1F525}'; // medium
+            flameClass = 'fire-medium';
+        } else if (sessionReviewedCount >= 5) {
+            flameEmoji = '\u{1F525}'; // small
+            flameClass = 'fire-small';
+        }
 
-        if (isFlameMilestone) {
-            const flameCount = ((sessionReviewedCount / 5) % 3) + 1;
-            if (flameContainer) flameContainer.textContent = '\u{1F525}'.repeat(flameCount);
-
-            // Trigger green flash animation on "Reviewed" label and count
-            if (reviewedLabelEl) {
-                reviewedLabelEl.classList.remove('fire-active');
-                void reviewedLabelEl.offsetWidth; // force reflow
-                reviewedLabelEl.classList.add('fire-active');
+        if (flameContainer) {
+            flameContainer.textContent = flameEmoji;
+            flameContainer.className = ''; // reset classes
+            if (flameClass) {
+                void flameContainer.offsetWidth; // force reflow
+                flameContainer.classList.add('fire-active', flameClass);
             }
-            globalReviewed.classList.remove('fire-active');
-            void globalReviewed.offsetWidth; // force reflow
-            globalReviewed.classList.add('fire-active');
+        }
 
-            // Trigger flame appearance animation
-            flameContainer.classList.remove('fire-active');
-            void flameContainer.offsetWidth; // force reflow
-            flameContainer.classList.add('fire-active');
-
-            // Auto-remove fire-active after 1s to fade out flames + flash
-            setTimeout(() => {
-                if (reviewedLabelEl) reviewedLabelEl.classList.remove('fire-active');
-                globalReviewed.classList.remove('fire-active');
-                flameContainer.classList.remove('fire-active');
-            }, 1000);
-        } else if (flameContainer) {
-            flameContainer.textContent = '';
-            flameContainer.classList.remove('fire-active');
-            if (reviewedLabelEl) reviewedLabelEl.classList.remove('fire-active');
-            globalReviewed.classList.remove('fire-active');
+        // Pulse animation on counter when active
+        if (sessionReviewedCount > 0 && reviewedLabelEl) {
+            reviewedLabelEl.classList.add('counter-pulse');
+            setTimeout(() => reviewedLabelEl.classList.remove('counter-pulse'), 600);
         }
     }
 
@@ -376,6 +420,7 @@
             });
         } else {
             shuffleDeck = true;
+            deckPassCount = 0; // Reset for new pass
             buildDeck();
             animateCardTransition('next', () => {
                 renderCard();
@@ -405,9 +450,140 @@
             saveReviewed();
         }
         sessionReviewedCount++;
+        
+        // Feature 3: Combo multiplier logic
+        const now = Date.now();
+        const timeSinceLast = now - lastReviewTime;
+        
+        if (lastReviewTime > 0 && timeSinceLast < COMBO_WINDOW_MS) {
+            comboCount++;
+        } else {
+            comboCount = 1; // Start new combo (first card or after idle reset)
+        }
+        lastReviewTime = now;
+        
+        // Reset combo timer - if no review within window, reset combo
+        if (comboTimer) clearTimeout(comboTimer);
+        comboTimer = setTimeout(() => {
+            comboCount = 0;
+            hideComboDisplay();
+        }, COMBO_WINDOW_MS);
+        
+        // Show combo display if active
+        if (comboCount >= 2) {
+            showComboDisplay(comboCount);
+        }
+        
         updateReviewCount();
         recordReview(card.moduleId);
         updateSRForCard(card);
+        
+        // Feature 4: Check if user completed the full deck
+        checkDeckCompletion();
+    }
+    
+    function checkDeckCompletion() {
+        // User completes a "pass" when they've navigated through all cards
+        // We track this by seeing if currentIndex wrapped around (went past last card)
+        if (allCards.length === 0) return;
+        
+        const totalReviewed = reviewedSet.size;
+        const totalCards = allCards.length;
+        
+        // Only trigger once per full deck completion
+        if (totalReviewed >= totalCards && deckPassCount === 0) {
+            deckPassCount++;
+            triggerDeckCompleteCelebration();
+        }
+    }
+    
+    function triggerDeckCompleteCelebration() {
+        const elapsed = Math.round((Date.now() - sessionStartTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        const timeStr = minutes > 0 ? minutes + 'm ' + seconds + 's' : seconds + 's';
+        
+        // Create confetti container
+        const confettiContainer = document.createElement('div');
+        confettiContainer.id = 'confettiContainer';
+        confettiContainer.className = 'confetti-container';
+        document.body.appendChild(confettiContainer);
+        
+        // Generate 50 confetti pieces with random properties
+        for (let i = 0; i < 50; i++) {
+            const piece = document.createElement('div');
+            piece.className = 'confetti-piece';
+            piece.style.left = Math.random() * 100 + '%';
+            piece.style.animationDelay = Math.random() * 2 + 's';
+            piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+            
+            // Random colors from site palette
+            const colors = ['var(--accent)', '#ffd700', '#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4'];
+            piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            
+            // Random shapes (circles and squares)
+            if (Math.random() > 0.5) {
+                piece.style.borderRadius = '50%';
+            }
+            
+            confettiContainer.appendChild(piece);
+        }
+        
+        // Show completion modal
+        const modal = document.createElement('div');
+        modal.id = 'deckCompleteModal';
+        modal.className = 'deck-complete-modal';
+        modal.innerHTML = `
+            <div class="deck-complete-content">
+                <div class="deck-complete-icon">\u{1F389}</div>
+                <h2>DECK COMPLETE!</h2>
+                <p class="deck-complete-stats">You reviewed all ${allCards.length} cards in ${timeStr}!</p>
+                <p class="deck-complete-session">Session: ${sessionReviewedCount} reviews \u00B7 Combo peak: x${comboCount || 1}</p>
+                <button class="deck-complete-dismiss" onclick="this.parentElement.parentElement.remove()">Keep Studying! \u{1F4AA}</button>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        
+        // Trigger modal entrance animation
+        requestAnimationFrame(() => {
+            modal.classList.add('modal-visible');
+        });
+        
+        // Auto-remove confetti after 5s
+        setTimeout(() => {
+            if (confettiContainer.parentNode) confettiContainer.remove();
+        }, 5000);
+    }
+    
+    function showComboDisplay(count) {
+        let comboEl = document.getElementById('comboDisplay');
+        if (!comboEl) {
+            comboEl = document.createElement('div');
+            comboEl.id = 'comboDisplay';
+            comboEl.className = 'combo-display';
+            document.querySelector('.flashcard-section').appendChild(comboEl);
+        }
+        
+        // Scale intensity with combo level
+        let label = 'x' + count + ' COMBO!';
+        let cssClass = 'combo-active';
+        if (count >= 10) { cssClass += ' combo-blazing'; label = '\u26A1 x' + count + ' COMBO!'; }
+        else if (count >= 5) { cssClass += ' combo-hot'; label = '\u{1F525} x' + count + ' COMBO!'; }
+        
+        comboEl.textContent = label;
+        comboEl.className = 'combo-display ' + cssClass;
+        
+        // Trigger pop animation
+        void comboEl.offsetWidth;
+        comboEl.classList.add('combo-pop');
+    }
+    
+    function hideComboDisplay() {
+        const comboEl = document.getElementById('comboDisplay');
+        if (comboEl) {
+            comboEl.classList.remove('combo-pop', 'combo-active', 'combo-hot', 'combo-blazing');
+            comboEl.textContent = '';
+        }
     }
 
     // === Event Listeners ===
