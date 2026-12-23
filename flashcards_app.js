@@ -243,6 +243,9 @@
     }
 
     function renderCard() {
+        // Reset flip state when rendering new card
+        resetCardFlip();
+        
         if (allCards.length === 0) {
             fcCard.innerHTML = '';
             fcCard.appendChild(placeholderCard);
@@ -272,7 +275,16 @@
         fcTitle.innerHTML = htmlEscape(card.q).replace(/\n/g, '<br>');
         fcInfo.innerHTML = htmlEscape(card.a).replace(/\n/g, '<br>');
         fcCounter.textContent = `${currentIndex + 1} / ${allCards.length}`;
-        fcHint.textContent = 'Review Cards - Arrow keys or swipe to navigate';
+        // Add flip hint if not already present
+        let flipHint = fcCard.querySelector('.flip-hint');
+        if (!flipHint) {
+            flipHint = document.createElement('div');
+            flipHint.className = 'flip-hint';
+            fcCard.appendChild(flipHint);
+        }
+        flipHint.textContent = 'Click to reveal answer';
+        
+        fcHint.textContent = 'Arrow keys or swipe to navigate';
 
         prevBtn.disabled = currentIndex === 0;
         nextBtn.disabled = currentIndex === allCards.length - 1;
@@ -327,6 +339,28 @@
             if (reviewedLabelEl) reviewedLabelEl.classList.remove('fire-active');
             globalReviewed.classList.remove('fire-active');
         }
+    }
+
+    
+    // === Card Flip Logic (Task 2.2) ===
+    let isCardFlipped = false;
+    
+    function toggleCardFlip() {
+        if (isTransitioning) return; // Don't allow flip during slide transition
+        
+        isCardFlipped = !isCardFlipped;
+        fcCard.classList.toggle('flipped', isCardFlipped);
+        
+        // Update hint text based on flip state
+        const hint = fcCard.querySelector('.flip-hint');
+        if (hint) {
+            hint.textContent = isCardFlipped ? 'Click to see question' : 'Click to reveal answer';
+        }
+    }
+    
+    function resetCardFlip() {
+        isCardFlipped = false;
+        fcCard.classList.remove('flipped');
     }
 
     // === Navigation ===
@@ -521,6 +555,22 @@
             });
         }
     }
+
+    
+        // Card flip on click (Task 2.2)
+        fcCard.addEventListener('click', (e) => {
+            // Don't flip if clicking navigation buttons or other interactive elements
+            if (e.target.closest('button') || e.target.closest('a')) return;
+            toggleCardFlip();
+        });
+        
+        // Keyboard shortcut: Space to flip
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' && !e.target.matches('input, textarea, button')) {
+                e.preventDefault();
+                toggleCardFlip();
+            }
+        });
 
     // === Start ===
     if (document.readyState === 'loading') {
