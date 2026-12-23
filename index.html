@@ -162,9 +162,12 @@
         <p style="color:var(--accent);font-size:.9rem;margin-bottom:16px;">Last updated December 2026 • 306 flashcards, 200 practice questions & exam prep for all 20 CEH v13 domains</p>
         <p style="color:var(--text2);font-size:.8rem;margin-top:-12px;margin-bottom:20px;"><a href="/about/#author" style="color:var(--text2);">Reviewed by Chris Pardue, CEH</a> • Certified security practitioner • Last reviewed December 23, 2026</p>
         <div class="progress-bar-container" id="progressContainer">
-            <div class="progress-bar-fill" id="progressFill"></div>
+            <div class="progress-bar-fill" id="progressBar"></div>
         </div>
         <div class="fc-hint" id="fcHint">Click "Start Review" to begin with randomized flashcards</div>
+        <div class="review-counter" style="text-align:center;margin:8px 0;font-size:.85rem;color:var(--text2);">
+            <span id="reviewedLabel">Reviewed:</span> <span id="globalReviewed">0</span><span id="flameContainer"></span>
+        </div>
         
         <div class="chevron-nav">
             <button class="chevron-btn" id="prevBtn" aria-label="Previous card">❮</button>
