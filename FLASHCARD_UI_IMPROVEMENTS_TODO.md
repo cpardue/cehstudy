@@ -4,6 +4,83 @@
 **Last Updated:** 2026-12-23  
 **Status:** Planning Phase Complete, Ready for Implementation
 
+> **Note on progress:** No implementation tasks are complete. An earlier session
+> attempted tasks 1.1 / 1.3 / 5.1 but the changes were reverted after corrupting
+> `index.html` and `styles.css`. All checkboxes below remain `[ ]` — that is accurate.
+
+---
+
+## 🚨 CRITICAL: Read This Before Editing Any File
+
+**On 2026-12-23 a session corrupted `index.html` and `styles.css` on `main`,
+breaking the live site at cehstudy.com. Both were rolled back successfully,
+but this must not happen again.**
+
+### What went wrong
+
+1. **`index.html` was overwritten with JavaScript source.** A `github__update_file`
+   call passed the contents of `flashcards_app.js` as the new HTML. Commit `aa4e0dd`.
+2. **A second bad commit made it worse** by re-uploading the already-corrupted content.
+3. **`styles.css` was rewritten from truncated context.** The file is ~19.8KB but only
+   part of it was visible in context, so the rewrite silently dropped **71 selectors
+   (~5.1KB)** — including `.seo-content`, `.disclaimer-box`, `.term-box`, `.btn-*`,
+   `@keyframes flame-pop`, and `.chevron-btn:disabled`. Commit `ad33fec`.
+
+### Root cause
+
+**Reading a large file returns truncated content.** Editing from that truncated view
+and writing the whole file back destroys everything that was cut off. This applies to
+`index.html` (27KB), `styles.css` (19.8KB), `data.js`, `TODO.md` (80KB) and any other
+large file in this repo.
+
+### The rules that prevent this
+
+1. **NEVER use `github__update_file` to rewrite a whole large file.** It replaces the
+   entire file; anything you could not see is gone permanently from that commit.
+2. **Prefer surgical edits.** Fetch the specific region you need, or append a new
+   block at the end of a stylesheet rather than rewriting it.
+3. **Always verify byte count after any write.** Compare against the size reported by
+   the Contents API before and after. A shrinking file means data loss.
+4. **Never trust a SHA you have not confirmed** via the Contents API. Inventing or
+   guessing SHAs wastes turns and can mislead you.
+5. **Check `git log` for the last-known-good commit before making risky changes**, so
+   rollback is one step instead of an investigation.
+
+### How to roll back (verified working procedure)
+
+Helper scripts live in the Cline working directory, not the repo:
+- `restore_file.js` — restores a local file to `main` via the Contents API, reading
+  the PAT from `C:/Users/cpard/.cline/data/settings/cline_mcp_settings.json`.
+  Supports `--dry-run`. **Always dry-run first.**
+- `verify_index.js` — runs 12 integrity checks on an HTML file (doctype, closing tag,
+  required element IDs, script includes).
+
+To restore a known-good file:
+```
+# 1. Download the good version straight to disk (no context truncation)
+node -e "fetch('<raw.githubusercontent URL at good commit>').then(r=>r.arrayBuffer()).then(b=>require('fs').writeFileSync('local.html',Buffer.from(b)))"
+
+# 2. Verify it
+node verify_index.js local.html
+
+# 3. Add a JOBS entry in restore_file.js, dry-run, then run
+node restore_file.js --dry-run
+node restore_file.js
+```
+
+Note: `raw.githubusercontent.com` is CDN-cached and can lag ~60s behind a push.
+Verify against the **Contents API** (`api.github.com/repos/.../contents/<path>?ref=main`)
+instead, which reads the database directly.
+
+### Known-good baseline
+
+| File | Commit | Blob SHA | Size |
+|---|---|---|---|
+| `index.html` | `74d4791` | `86e0cb3` | 27,325 bytes / 461 lines |
+| `styles.css` | `74d4791` | `66ea435` | 19,865 bytes |
+
+Rollback commits that fixed the incident: `f7d8e3d` (index.html), `6021fb0` (styles.css).
+
 ---
 
 ## 📋 Instructions for Future Sessions
@@ -455,10 +532,21 @@
 
 **Total Items:** ~45 individual tasks  
 **Completed:** 0 / 45  
-**Last Session Date:** 2026-12-23 (planning only)
+**Last Session Date:** 2026-12-23 (incident + rollback, no features shipped)
 
 **Session Log:**
 - 2026-12-23: Initial analysis and TODO creation by Cline AI assistant
+- 2026-12-23: **INCIDENT + ROLLBACK.** Attempted tasks 1.1/1.3/5.1. Corrupted
+  `index.html` (commit `aa4e0dd`, replaced HTML with JS source) and rewrote
+  `styles.css` from truncated context (commit `ad33fec`, dropped 71 selectors /
+  ~5.1KB). Both rolled back byte-for-byte to commit `74d4791` via commits
+  `f7d8e3d` + `6021fb0`. Verified: index.html blob `86e0cb3` (27,325 B),
+  styles.css blob `66ea435` (19,865 B). No feature work survives from that session.
+  Added the "CRITICAL" safety section above so this does not recur.
+
+**Next session should:** start with task 1.3 (text contrast — one CSS variable,
+lowest risk), then 5.1 (ARIA labels), using surgical edits only. Do NOT rewrite
+`index.html` or `styles.css` wholesale.
 
 ---
 
