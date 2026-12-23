@@ -579,6 +579,17 @@
         // Trigger pop animation
         void comboEl.offsetWidth;
         comboEl.classList.add('combo-pop');
+        
+        // Fade out after 1 second
+        if (window._comboFadeTimer) clearTimeout(window._comboFadeTimer);
+        window._comboFadeTimer = setTimeout(() => {
+            comboEl.style.opacity = '0';
+            setTimeout(() => {
+                comboEl.classList.remove('combo-pop', 'combo-active', 'combo-hot', 'combo-blazing');
+                comboEl.textContent = '';
+                comboEl.style.opacity = '';
+            }, 300); // wait for CSS transition to finish
+        }, 1000);
     }
     
     function hideComboDisplay() {
