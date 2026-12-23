@@ -415,7 +415,7 @@
         nextBtn.addEventListener('click', () => { showNextCard(); markReviewed(); });
 
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowRight' || e.key === ' ') {
+            if (e.key === 'ArrowRight') {
                 e.preventDefault();
                 showNextCard();
                 markReviewed();
