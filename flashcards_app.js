@@ -298,10 +298,11 @@
             return;
         }
         const pct = ((currentIndex + 1) / allCards.length) * 100;
-        progressBar.style.width = pct + '%';
+        if (progressBar) progressBar.style.width = pct + '%';
     }
 
     function updateReviewCount() {
+        if (!globalReviewed) return; // Guard: element may not exist in HTML
         globalReviewed.textContent = sessionReviewedCount;
 
         const reviewedLabelEl = document.getElementById('reviewedLabel');
@@ -310,7 +311,7 @@
 
         if (isFlameMilestone) {
             const flameCount = ((sessionReviewedCount / 5) % 3) + 1;
-            flameContainer.textContent = '\u{1F525}'.repeat(flameCount);
+            if (flameContainer) flameContainer.textContent = '\u{1F525}'.repeat(flameCount);
 
             // Trigger green flash animation on "Reviewed" label and count
             if (reviewedLabelEl) {
